@@ -2,12 +2,12 @@ import { createHash } from "node:crypto";
 import { after } from "next/server";
 import { admin } from "@/lib/admin";
 import { toHex } from "@/lib/bytes";
-import { env, limit } from "@/lib/env";
+import { limit } from "@/lib/env";
 import { detectKind } from "@/lib/extract/index.ts";
 import { ExtractError, MAX_FILE_BYTES } from "@/lib/extract/types.ts";
 import { processDocument } from "@/lib/process";
 import { session } from "@/lib/session";
-import { clientAddress } from "@/lib/visitor";
+import { clientKey } from "@/lib/visitor";
 
 export const maxDuration = 60; // Seconds, including reading the file after the reply is sent.
 
@@ -38,8 +38,7 @@ export async function POST(request: Request) {
   const { data } = await db.auth.getUser();
   if (!data.user) {
     // The first upload gives the visitor a private area, tied to a cookie.
-    const client = createHash("sha256").update(env("SUPABASE_SECRET_KEY") + clientAddress(request.headers)).digest("hex");
-    const { data: allowed } = await admin().rpc("allow_demo_start", { p_client: client, p_limit: limit("DEMO_START_LIMIT", 10) }).throwOnError();
+    const { data: allowed } = await admin().rpc("allow_use", { p_client: `start ${clientKey(request.headers)}`, p_limit: limit("DEMO_START_LIMIT", 10) }).throwOnError();
     if (!allowed) return refuse("You've started several demos in the last hour. Try again later.", 429);
     const { error } = await db.auth.signInAnonymously();
     if (error) return refuse("The upload didn't work. Try again in a minute.", 503);

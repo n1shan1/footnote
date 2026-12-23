@@ -8,5 +8,5 @@ export default defineConfig(({ mode }) => ({
     // Next.js provides this check. Outside it there is no browser bundle to protect.
     "server-only": fileURLToPath(new URL("./tests/server-only.ts", import.meta.url)),
   } },
-  test: { include: ["tests/**/*.test.ts"], env: loadEnv(mode, process.cwd(), "SUPABASE_") },
+  test: { include: ["tests/**/*.test.ts"], env: loadEnv(mode, process.cwd(), ["SUPABASE_", "EMBED_"]) },
 }));

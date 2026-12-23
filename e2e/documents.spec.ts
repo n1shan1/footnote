@@ -113,6 +113,10 @@ for (const width of [360, 768, 1440]) {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Upload a document" })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByLabel("Search the documents")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Search" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: /Handling complaints/ })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { name: "Handling complaints", level: 1 })).toBeAttached();

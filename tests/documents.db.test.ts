@@ -103,12 +103,12 @@ describe("uploads", () => {
   it("need a visitor, and visitors can't write text or start limits themselves", async () => {
     expect((await add(client("SUPABASE_PUBLISHABLE_KEY"), "x")).error).not.toBeNull();
     expect((await ana.rpc("save_extraction", { p_document: randomUUID(), p: {} })).error?.code).toBe("42501");
-    expect((await ana.rpc("allow_demo_start", { p_client: "x", p_limit: 1 })).error?.code).toBe("42501");
-    expect((await ana.from("demo_start").select("*")).error?.code).toBe("42501");
+    expect((await ana.rpc("allow_use", { p_client: "x", p_limit: 1 })).error?.code).toBe("42501");
+    expect((await ana.from("recent_use").select("*")).error?.code).toBe("42501");
   });
   it("limit how many upload areas one address can start", async () => {
-    const start = () => admin.rpc("allow_demo_start", { p_client: `test-${userIds[0]}`, p_limit: 2 }).throwOnError();
+    const start = () => admin.rpc("allow_use", { p_client: `test-${userIds[0]}`, p_limit: 2 }).throwOnError();
     expect((await Promise.all([start(), start(), start()])).filter((r) => r.data)).toHaveLength(2);
-    await admin.from("demo_start").delete().eq("client", `test-${userIds[0]}`).throwOnError();
+    await admin.from("recent_use").delete().eq("client", `test-${userIds[0]}`).throwOnError();
   });
 });

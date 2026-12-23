@@ -5,7 +5,7 @@ import type { Block } from "@/lib/extract/types.ts";
 import { getDocument } from "@/lib/store";
 import { formatDay, KIND_NAMES, pages, sourceOf } from "@/lib/words";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string; to?: string }> };
 type Placed = Block & { position: number };
 const load = cache(getDocument);
 
@@ -13,7 +13,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: (await load((await params).id)).title };
 }
 
-export default async function DocumentPage({ params }: Props) {
+export default async function DocumentPage({ params, searchParams }: Props) {
+  const { from, to } = await searchParams; // The blocks of a passage opened from search.
+  const cited = (b: Placed) => b.position >= Number(from) && b.position <= Number(to);
   const d = await load((await params).id);
   const headings = d.blocks.filter((b) => b.kind === "heading" && b.section.length > 1);
   // One sheet for each page of the original. Files without pages get a single sheet.
@@ -47,7 +49,7 @@ export default async function DocumentPage({ params }: Props) {
             <p className="mb-5 border-l-4 border-alarm bg-white p-4">{d.emptyPages.length === 1 ? `Page ${d.emptyPages[0]} has` : `Pages ${d.emptyPages.join(", ")} have`} no text that can be read. {d.emptyPages.length === 1 ? "It may be a scan or a picture." : "They may be scans or pictures."}</p>
           )}
           <div className="space-y-6">
-            {[...sheets].map(([page, blocks]) => <Sheet key={page} page={page} blocks={blocks} title={d.title} id={d.id} kind={d.kind} />)}
+            {[...sheets].map(([page, blocks]) => <Sheet key={page} page={page} blocks={blocks} title={d.title} id={d.id} kind={d.kind} cited={cited} />)}
           </div>
         </article>
       </div>
@@ -55,7 +57,7 @@ export default async function DocumentPage({ params }: Props) {
   );
 }
 
-function Sheet({ page, blocks, title, id, kind }: { page: number | null; blocks: Placed[]; title: string; id: string; kind: string }) {
+function Sheet({ page, blocks, title, id, kind, cited }: { page: number | null; blocks: Placed[]; title: string; id: string; kind: string; cited: (b: Placed) => boolean }) {
   const repeated = blocks.filter((b) => b.kind === "repeated");
   return (
     <section aria-label={page ? `Page ${page}` : "Text"} className="page px-5 py-6 sm:px-10 sm:py-9">
@@ -65,7 +67,7 @@ function Sheet({ page, blocks, title, id, kind }: { page: number | null; blocks:
         </p>
       )}
       <div className="max-w-[68ch]">
-        {blocks.filter((b) => b.kind !== "repeated").map((b) => <Text key={b.position} block={b} title={title} original={kind === "pdf" ? `/documents/${id}/file#page=${b.page}` : null} />)}
+        {blocks.filter((b) => b.kind !== "repeated").map((b) => <Text key={b.position} block={b} cited={cited(b)} title={title} original={kind === "pdf" ? `/documents/${id}/file#page=${b.page}` : null} />)}
       </div>
       {repeated.length > 0 && <p className="mt-7 border-t border-rule pt-3 text-sm text-muted">Header and footer: {repeated.map((b) => b.text).join(" / ")}</p>}
     </section>
@@ -75,10 +77,10 @@ function Sheet({ page, blocks, title, id, kind }: { page: number | null; blocks:
 const STYLES: Record<Block["kind"], string> = { heading: "", paragraph: "my-3", item: "my-1.5 ml-6 list-item list-disc", row: "border-b border-rule py-1.5", repeated: "" };
 const HEADINGS = ["mb-3 text-3xl font-bold", "mt-7 mb-2 text-xl font-bold", "mt-5 mb-1.5 text-lg font-bold"];
 
-function Text({ block: b, title, original }: { block: Placed; title: string; original: string | null }) {
+function Text({ block: b, title, original, cited }: { block: Placed; cited: boolean; title: string; original: string | null }) {
   const Tag = b.kind === "heading" ? (["h2", "h2", "h3"] as const)[Math.min(b.section.length, 3) - 1] : "div";
   return (
-    <Tag id={`b${b.position}`} className={`block break-words ${b.kind === "heading" ? HEADINGS[Math.min(b.section.length, 3) - 1] : STYLES[b.kind]}`}>
+    <Tag id={`b${b.position}`} data-cited={cited || undefined} className={`block break-words ${b.kind === "heading" ? HEADINGS[Math.min(b.section.length, 3) - 1] : STYLES[b.kind]}`}>
       <a href={`#b${b.position}`} className="words decoration-field decoration-dotted underline-offset-4 hover:underline">{b.text}</a>
       <span className="source mt-1 text-sm font-normal text-muted">
         Source: {sourceOf(b, title)}.{original && <> <a href={original} target="_blank" className="link">Open this page</a></>}

@@ -70,11 +70,12 @@
   }
 }
 
-/* A block that has been opened as a source: highlighted, with where it came from written under it. */
+/* A block that has been opened as a source, alone or as part of a passage: highlighted, with where it came from written under it. */
 .source {
   display: none;
 }
-.block:target > .words {
+.block:target > .words,
+.block[data-cited] > .words {
   background: var(--color-marker);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;

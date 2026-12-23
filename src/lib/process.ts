@@ -2,16 +2,16 @@ import "server-only";
 import { admin } from "./admin";
 import { fromHex } from "./bytes";
 import type { Json } from "./database.types";
-import { extract } from "./extract/index.ts";
 import { ExtractError, type FileKind } from "./extract/types.ts";
+import { readDocument } from "./read.ts";
 
 /** Reads a stored document and saves its text. Always leaves it ready or failed, unless the server stops. */
 export async function processDocument(id: string) {
   const db = admin();
   try {
-    const { data } = await db.from("document").select("kind, document_file(bytes)").eq("id", id).maybeSingle().throwOnError();
+    const { data } = await db.from("document").select("kind, filename, document_file(bytes)").eq("id", id).maybeSingle().throwOnError();
     if (!data?.document_file) return;
-    const result = await extract(data.kind as FileKind, fromHex(data.document_file.bytes));
+    const result = await readDocument(data.kind as FileKind, fromHex(data.document_file.bytes), data.filename);
     await db.rpc("save_extraction", { p_document: id, p: result as unknown as Json }).throwOnError();
   } catch (error) {
     if (!(error instanceof ExtractError)) console.error("Extraction failed", id, error);

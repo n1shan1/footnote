@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MyDocuments } from "@/components/my-documents";
+import { SearchForm } from "@/components/search-form";
 import { Upload } from "@/components/upload";
 import { listDocuments, type DocumentSummary } from "@/lib/store";
 import { formatDay, KIND_NAMES, pages } from "@/lib/words";
@@ -16,12 +17,13 @@ export default async function Home() {
       <div className="lg:sticky lg:top-12 lg:self-start">
         <p className="font-semibold text-spine">Harrow & Pike Roofing</p>
         <h1 className="mt-1 text-4xl leading-[1.05] font-bold sm:text-5xl">Staff documents</h1>
-        <p className="mt-4">Policies and manuals in one place. Open one and choose any paragraph to see the page and section it came from.</p>
+        <p className="mt-4">Policies and manuals in one place. Search them all, then see the page and section each answer came from.</p>
         <Upload />
         <MyDocuments documents={mine} />
       </div>
       <section aria-labelledby="company">
-        <h2 id="company" className="text-xl font-bold">Company documents</h2>
+        <div className="sm:mr-28"><SearchForm /></div>
+        <h2 id="company" className="mt-9 text-xl font-bold">Company documents</h2>
         {!company.length && <p className="page mt-3 p-6">No company documents are loaded. Run <code>npm run samples:load</code> to add them.</p>}
         <ul className="page mt-3 mr-0 divide-y divide-rule sm:mr-28">
           {company.map((d) => <Row key={d.id} document={d} color={TABS[topics.indexOf(d.topic) % TABS.length]} />)}

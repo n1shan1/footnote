@@ -1,0 +1,29 @@
+import "server-only";
+import { headers } from "next/headers";
+import { admin } from "./admin";
+import { embed } from "./embed";
+import { limit } from "./env";
+import type { FileKind } from "./extract/types.ts";
+import { session } from "./session";
+import { clientKey } from "./visitor";
+
+export const MAX_QUESTION = 300;
+
+/** The five best passages the visitor is allowed to read. */
+export async function search(question: string) {
+  const { data: allowed } = await admin().rpc("allow_use", { p_client: `search ${clientKey(await headers())}`, p_limit: limit("SEARCH_LIMIT", 120) }).throwOnError();
+  if (!allowed) return { limited: true as const };
+  // Keywords still work if the model is slow or down.
+  const embedding = await embed([question], 6000).then(([e]) => e, (error) => {
+    console.error("Search is using keywords only", error);
+    return undefined;
+  });
+  const { data } = await (await session()).rpc("search_passages", { p_query: question, p_embedding: embedding }).throwOnError();
+  return {
+    limited: false as const, wordsOnly: !embedding,
+    passages: data.map((p) => ({
+      id: p.passage_id, documentId: p.document_id, title: p.title, kind: p.kind as FileKind, outOfDate: p.out_of_date,
+      section: p.section, page: p.page as number | null, line: p.line as number | null, first: p.first_block, last: p.last_block, body: p.body,
+    })),
+  };
+}

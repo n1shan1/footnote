@@ -43,20 +43,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"demo_start": {
-                  Row: {
-                    "client": string,"created_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "client": string,"created_at"?: string
-                  }
-                  Update: {
-                    "client"?: string,"created_at"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
                 },"document": {
                   Row: {
                     "created_at": string,"effective_on": string | null,"empty_pages": (number)[],"error": string | null,"filename": string,"id": string,"kind": string,"owner_id": string | null,"page_count": number | null,"replaced_by": string | null,"sha256": string,"size": number,"slug": string | null,"started_at": string,"status": string,"title": string,"topic": string | null
@@ -97,6 +83,40 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"passage": {
+                  Row: {
+                    "body": string,"document_id": string,"embedding": string,"first_block": number,"id": number,"last_block": number,"line": number | null,"page": number | null,"section": (string)[],"words": unknown
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"document_id": string,"embedding": string,"first_block": number,"id"?: never,"last_block": number,"line"?: number | null,"page"?: number | null,"section": (string)[],"words": unknown
+                  }
+                  Update: {
+                    "body"?: string,"document_id"?: string,"embedding"?: string,"first_block"?: number,"id"?: never,"last_block"?: number,"line"?: number | null,"page"?: number | null,"section"?: (string)[],"words"?: unknown
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "passage_document_id_fkey"
+      columns: ["document_id"]
+isOneToOne: false
+      referencedRelation: "document"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"recent_use": {
+                  Row: {
+                    "client": string,"created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client": string,"created_at"?: string
+                  }
+                  Update: {
+                    "client"?: string,"created_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -106,7 +126,7 @@ isOneToOne: true
             "add_document":
 { Args: { "p_bytes": string,"p_filename": string,"p_kind": string,"p_sha256": string }; Returns: string
                            },
-"allow_demo_start":
+"allow_use":
 { Args: { "p_client": string,"p_limit": number }; Returns: boolean
                            },
 "clear_old_demos":
@@ -120,6 +140,11 @@ isOneToOne: true
                            },
 "save_extraction":
 { Args: { "p": Json,"p_document": string }; Returns: undefined
+                           },
+"search_passages":
+{ Args: { "p_embedding"?: string,"p_limit"?: number,"p_query": string }; Returns: {
+              "body": string,"document_id": string,"first_block": number,"kind": string,"last_block": number,"line": number,"out_of_date": boolean,"page": number,"passage_id": number,"section": (string)[],"similarity": number,"title": string
+            }[]
                            }
           }
           Enums: {
