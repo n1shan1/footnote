@@ -71,7 +71,7 @@ export default function Home() {
     <>
       <header className="border-b border-spine-dark bg-spine text-white">
         <div className={`${wrap} flex min-h-14 items-center justify-between gap-3 py-2`}>
-          <p className="text-base font-bold sm:text-lg">Dogear</p>
+          <p className="text-base font-bold sm:text-lg">Footnote</p>
           <div className="flex items-center gap-5">
             <nav aria-label="Page" className="hidden gap-5 sm:flex">
               <a href="#how" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:decoration-2">
