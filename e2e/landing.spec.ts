@@ -1,0 +1,29 @@
+import { expect, test } from "@playwright/test";
+
+for (const width of [360, 768, 1440]) {
+  test(`the landing page shows a source for each answer, at ${width} px`, async ({ page }) => {
+    const problems: string[] = [];
+    page.on("console", (m) => { if (["error", "warning"].includes(m.type())) problems.push(m.text()); });
+    page.on("pageerror", (e) => problems.push(e.message));
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const answer = page.getByRole("status");
+    await expect(answer).toHaveText("Don’t start a job without a signed quote.");
+    await page.getByRole("button", { name: /wifi password/ }).click();
+    await expect(answer).toHaveText(/^I couldn’t find that/);
+    await page.getByRole("button", { name: /hourly wage/ }).click();
+    await expect(answer).toHaveText(/^I couldn’t find that/);
+    await page.getByRole("button", { name: "Manager", exact: true }).click();
+    await expect(answer).toContainText("$24");
+    await expect(page.getByRole("link", { name: "Ask for one like this" })).toHaveCount(0); // No CONTACT_URL is set.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.getByRole("link", { name: "Ask the sample documents" }).first().click();
+    await expect(page.getByRole("heading", { name: "Staff documents", level: 1 })).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+}
+
+test("only the landing page is for search engines", async ({ request }) => {
+  expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /library");
+  expect((await request.get("/opengraph-image")).headers()["content-type"]).toBe("image/png");
+});

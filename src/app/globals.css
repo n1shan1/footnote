@@ -91,3 +91,64 @@
     scroll-behavior: smooth;
   }
 }
+
+@layer components {
+  .button-secondary {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-field);
+    border-radius: 5px;
+    background: #fff;
+    padding: 0.5rem 1rem;
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .button-secondary:hover {
+    background: var(--color-rule);
+  }
+  .binder-btn {
+    border: 1px solid var(--color-field);
+    background: #fff;
+    color: var(--color-ink);
+  }
+  .binder-btn:hover {
+    border-color: var(--color-ink);
+  }
+  .binder-btn[aria-pressed="true"] {
+    border-color: var(--color-spine);
+    background: var(--color-spine);
+    color: #fff;
+  }
+}
+
+.binder-highlight {
+  background-image: linear-gradient(var(--color-marker), var(--color-marker));
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.1em 0.2em;
+  margin-inline: -0.2em;
+}
+
+@keyframes binder-sweep {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button-secondary,
+  .binder-btn {
+    transition: background-color 120ms, border-color 120ms, color 120ms;
+  }
+  .binder-highlight {
+    animation: binder-sweep 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}

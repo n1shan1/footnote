@@ -14,7 +14,7 @@ const browser = await chromium.launch();
 for (const [name, width, height] of [["desktop", 1440, 900], ["mobile", 390, 844]] as const) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: name === "mobile" ? 2 : 1 });
   const shot = (what: string) => page.screenshot({ path: `${docs}images/${name}-${what}.png` });
-  await page.goto(site, { waitUntil: "networkidle" });
+  await page.goto(`${site}/library`, { waitUntil: "networkidle" });
   await shot("home");
   await page.goto(`${site}/search?q=${encodeURIComponent("Can I start a job without a signed quote?")}`);
   await answer(page).waitFor();
@@ -53,14 +53,14 @@ const ask = async (question: string) => {
   await page.waitForURL((url) => url.searchParams.get("q") === question);
   await answer(page).waitFor();
 };
-await page.goto(site, { waitUntil: "networkidle" });
+await page.goto(`${site}/library`, { waitUntil: "networkidle" });
 await say("Company rules sit in scattered PDFs and Word files. Staff can't find the answer.", 6);
 await ask("Can I start a job without a signed quote?");
 await say("Ask a question. Get the answer and exactly where it comes from.", 6);
 await page.getByRole("region", { name: "Answer" }).getByRole("link").first().click();
 await page.locator(".block[data-cited]").first().waitFor();
 await say("One click opens the paragraph in its document.", 7);
-await page.goto(site, { waitUntil: "networkidle" });
+await page.goto(`${site}/library`, { waitUntil: "networkidle" });
 await ask(wage);
 await say("No answer in the documents you can read? It says so and never guesses.", 7);
 await role(page, "manager");

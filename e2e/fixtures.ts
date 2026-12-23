@@ -11,7 +11,7 @@ export const test = base.extend<{ library: Page }>({
     // A refused upload is also logged by the browser. The tests that expect one check its message.
     page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/status of 4\d\d/.test(m.text())) problems.push(m.text()); });
     page.on("pageerror", (e) => problems.push(e.message));
-    await page.goto("/");
+    await page.goto("/library");
     await run(page);
     const cookies = (await page.context().cookies()).filter((c) => c.name.includes("auth-token")).sort((a, b) => a.name.localeCompare(b.name));
     if (cookies.length) {

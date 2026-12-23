@@ -22,7 +22,7 @@ export default async function SearchPage(props: Props) {
   const result = question ? await search(question) : null;
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
-      <Link href="/" className="link inline-flex min-h-11 items-center">All documents</Link>
+      <Link href="/library" className="link inline-flex min-h-11 items-center">All documents</Link>
       <h1 className="sr-only">Ask the documents</h1>
       <div className="mt-2"><SearchForm key={question} question={question} /></div>
       {result?.limited && <p role="alert" className="mt-6 font-semibold text-alarm">You&rsquo;ve searched many times in the last hour. Try again later, or open a document from the list.</p>}

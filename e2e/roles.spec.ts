@@ -3,7 +3,7 @@ import { expect, test } from "./fixtures";
 test("the same question finds nothing for staff and an answer for a manager", async ({ library: page }) => {
   const question = "What is the starting hourly wage for a technician?";
   const ask = async () => {
-    await page.goto("/");
+    await page.goto("/library");
     await page.getByLabel("Ask the documents").fill(question);
     await page.getByRole("button", { name: "Ask", exact: true }).click();
   };

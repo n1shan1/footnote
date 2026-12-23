@@ -21,6 +21,8 @@ npm run dev                  # http://localhost:3002
 
 ## Three-minute demo
 
+The start page explains the app to a visitor. Choose **Ask the sample documents** to open the app itself, at `/library`.
+
 1. Ask "Can I start a job without a signed quote?" Open the source under the answer. The paragraph is marked: page 1, Signed quotes and starting work.
 2. Ask "What is the wifi password at the office?" The app says it couldn't find that.
 3. As staff, ask "What is the starting hourly wage for a technician?" There is no answer. Choose **Switch to manager** and ask again: the answer comes from the manager guide. The **Admin** page lists the questions staff got no answer to.
@@ -128,7 +130,7 @@ You need a Supabase project, a host that runs Next.js on Node (for example Verce
    node --env-file=.env.live scripts/load-samples.ts
    ```
 6. **Set a spending cap** in the Claude Console.
-7. **Deploy the app** with the same values as environment variables on the host. Set `CLIENT_IP_HEADER` to the header in which your host puts the visitor's address. If it is wrong, visitors can avoid the limits or all share one. If a required value is missing, every page returns an error and the server log names the value.
+7. **Deploy the app.** On Vercel, import the repository, keep the default build settings and choose a function region close to your Supabase project. Add the same values as environment variables for **Production** only, so preview copies can't reach the live database. `CONTACT_URL` is optional: it sets where the landing page's contact button goes. `CLIENT_IP_HEADER` can stay empty, because [Vercel overwrites `x-forwarded-for`](https://vercel.com/docs/headers/request-headers). On another host, set it to the header in which that host puts the visitor's address. If it is wrong, visitors can avoid the limits or all share one. If a required value is missing, every page returns an error and the server log names the value.
 8. **Check it.** `/api/health` should return `{"documents":true,"meaning":true}`. Run the demo above once, then point an uptime monitor at that address.
 
 **If something goes wrong:** to stop spending at once, set `ANSWERS_PER_DAY=0` and redeploy. Questions still show the closest passages. To undo a release, redeploy the previous one. Migrations only go forward, so back up the database before a new one.

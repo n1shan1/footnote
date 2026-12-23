@@ -23,7 +23,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
   const sheets = Map.groupBy(d.blocks, (b) => b.page);
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
-      <Link href="/" className="link inline-flex min-h-11 items-center">All documents</Link>
+      <Link href="/library" className="link inline-flex min-h-11 items-center">All documents</Link>
       <div className="mt-2 grid gap-8 lg:grid-cols-[17rem_1fr]">
         <aside className="lg:sticky lg:top-6 lg:max-h-[calc(100svh-3rem)] lg:self-start lg:overflow-y-auto lg:p-1">
           <p className="text-xl font-bold break-words">{d.title}</p>
