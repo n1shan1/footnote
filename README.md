@@ -23,10 +23,14 @@ npm run dev                  # http://localhost:3002
 
 1. Ask "Can I start a job without a signed quote?" Open the source under the answer. The paragraph is marked: page 1, Signed quotes and starting work.
 2. Ask "What is the wifi password at the office?" The app says it couldn't find that.
-3. Choose **Switch to manager**, then **Switch to staff**. Ask "What is the starting hourly wage for a technician?" Staff get no answer. Switch to manager and ask again: the answer comes from the manager guide. The staff question is on the **Admin** page.
+3. As staff, ask "What is the starting hourly wage for a technician?" There is no answer. Choose **Switch to manager** and ask again: the answer comes from the manager guide. The **Admin** page lists the questions staff got no answer to.
 4. Choose **Open this page** under any marked paragraph to see the same words in the original PDF.
 5. Open **Refund policy 2024**. It says it is out of date and links to the 2026 policy.
 6. Upload a PDF, Word or Markdown file of your own.
+
+## How it fits together
+
+![A question goes from the visitor to search in the database, which removes documents the visitor can't read. The five best passages go to the model. Its claims are checked in code before the visitor sees them.](docs/architecture.svg)
 
 ## How a source is kept
 
@@ -136,11 +140,14 @@ You need a Supabase project, a host that runs Next.js on Node (for example Verce
 ```bash
 npm test            # extraction, tracing, search accuracy and database rules (needs the database and samples)
 npm run test:e2e    # browser tests on a production build
+npm run assets      # screenshots and a recording for the portfolio, in docs/ (start the app with DEMO_START_LIMIT=100 ANSWERS_PER_VISITOR=300 first)
 ```
 
 `tests/tracing.test.ts` is the check for step 1. It compares every sample with the text it was made from, and each PDF page number with the number printed on that page.
 
 `npm run samples:build` makes the sample files again from `samples/source`.
+
+**Portfolio files** are in `docs/`: a [case study](docs/case-study.md), a diagram, screenshots and a 62-second recording. Links marked TODO in the case study need the live address.
 
 ## Known limits
 
@@ -153,7 +160,6 @@ npm run test:e2e    # browser tests on a production build
 - PDF headings are found by text size, so bold headings at normal size are read as paragraphs.
 - Bullets that a PDF draws as shapes can join into one paragraph. The words, page and section stay right.
 - Footnotes, comments, headers and footers in Word files are left out.
-- A question is saved for the Admin page only after the visitor has uploaded a file or switched role once. Before that they have no private area to save it in.
 - The demo has no sign-in for real staff, and company documents are added with a script, not on screen.
 
 ## Licences

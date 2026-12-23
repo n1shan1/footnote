@@ -1,13 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { unanswerable } from "../tests/questions";
 
 // These use the free stand-in. scripts/evaluate.ts asks the real model.
 
-test("answers the demo question with a passage that opens in its document", async ({ page }) => {
-  const problems: string[] = [];
-  page.on("console", (m) => { if (["error", "warning"].includes(m.type())) problems.push(m.text()); });
-  page.on("pageerror", (e) => problems.push(e.message));
-  await page.goto("/");
+test("answers the demo question with a passage that opens in its document", async ({ library: page }) => {
   await page.getByLabel("Ask the documents").fill("Can I start a job without a signed quote?");
   await page.keyboard.press("Enter");
   const answer = page.getByRole("region", { name: "Answer" });
@@ -30,10 +26,9 @@ test("answers the demo question with a passage that opens in its document", asyn
   await expect(cited.first()).toBeInViewport();
   await expect(cited.last()).toHaveCSS("background-color", "rgb(255, 194, 221)");
   await expect(page.locator(".block:target .source")).toContainText("Source: Page 1, Signed quotes and starting work.");
-  expect(problems).toEqual([]);
 });
 
-test("says it couldn't find an answer to all 10 unanswerable questions", async ({ page }) => {
+test("says it couldn't find an answer to all 10 unanswerable questions", async ({ library: page }) => {
   expect(unanswerable).toHaveLength(10);
   for (const question of unanswerable) {
     await page.goto(`/search?q=${encodeURIComponent(question)}`);
@@ -43,7 +38,7 @@ test("says it couldn't find an answer to all 10 unanswerable questions", async (
   }
 });
 
-test("handles an empty address, code in the question and a very long question", async ({ page }) => {
+test("handles an empty address, code in the question and a very long question", async ({ library: page }) => {
   await page.goto("/search");
   await expect(page.getByLabel("Ask the documents")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Closest passages" })).toHaveCount(0);
@@ -54,7 +49,7 @@ test("handles an empty address, code in the question and a very long question", 
 });
 
 for (const width of [360, 768, 1440]) {
-  test(`search results fit a ${width}px screen`, async ({ page }) => {
+  test(`search results fit a ${width}px screen`, async ({ library: page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/search?q=refund+after+cancelling");
     await expect(page.getByRole("heading", { name: "Closest passages" })).toBeVisible();

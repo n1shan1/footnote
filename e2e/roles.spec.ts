@@ -13,13 +13,12 @@ test("the same question finds nothing for staff and an answer for a manager", as
     await expect(page.getByText(`Viewing as ${role}`)).toBeVisible();
   };
 
-  // Trying the manager's view first gives this visitor a private area, so their question is kept.
-  await to("manager");
-  await to("staff");
   await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0);
   await expect(page.getByText("Manager guide to pay and conduct")).toHaveCount(0);
+  const kept = page.waitForResponse("**/api/unanswered");
   await ask();
   await expect(answer).toContainText("I couldn’t find that in the documents.");
+  expect((await kept).status()).toBe(204);
   await expect(page.locator("main")).not.toContainText(/Manager guide|\$24/);
 
   await to("manager");

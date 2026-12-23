@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { KeepQuestion } from "@/components/keep-question";
 import { SearchForm } from "@/components/search-form";
 import { ask, type Answer } from "@/lib/ask";
 import { MAX_QUESTION, search, type FoundPassage } from "@/lib/search";
@@ -50,7 +51,14 @@ const WITHOUT: Record<Exclude<Answer["status"], "answered">, string> = {
 
 async function Written({ question, passages }: { question: string; passages: FoundPassage[] }) {
   const answer = await ask(question, passages);
-  if (answer.status !== "answered") return <p className="mt-3 text-lg">{WITHOUT[answer.status]}</p>;
+  if (answer.status !== "answered") {
+    return (
+      <>
+        <p className="mt-3 text-lg">{WITHOUT[answer.status]}</p>
+        {answer.status === "not_found" && <KeepQuestion question={question} />}
+      </>
+    );
+  }
   return (
     <>
       <ul className="mt-3 space-y-4 border-l-4 border-spine pl-4 sm:pl-5">
