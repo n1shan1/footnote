@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./landing.css";
 
 /* A site-office binder: white pages with colored index tabs. Highlighter pink marks a source, and nothing else. */
 @theme {

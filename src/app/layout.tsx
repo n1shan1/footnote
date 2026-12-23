@@ -13,7 +13,7 @@ const atkinson = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Document chat: answers from your own documents, with the source", template: "%s | Harrow & Pike staff documents" },
+  title: { default: "Dogear: answers from your own documents, with the source", template: "%s | Harrow & Pike staff documents" },
   description: "Staff ask in plain words and get an answer with the exact paragraph it came from. If your documents don’t say, it says so. Try it without signing up.",
 };
 export const viewport: Viewport = { themeColor: "#dde6df" };

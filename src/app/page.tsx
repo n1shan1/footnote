@@ -1,51 +1,23 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { AskTheBinder } from "@/components/landing/ask-the-binder";
+import { PolicyOverlap, RoleComparison, UnansweredExample } from "@/components/landing/binder-spreads";
+import { BinderScene } from "@/components/landing/binder-scene";
+import { Tilt } from "@/components/landing/tilt";
+import { Words } from "@/components/landing/words";
 import { contactUrl } from "@/lib/contact";
 import { providerName } from "@/lib/model";
 
 export const dynamic = "force-dynamic";
 
-const SAFEGUARDS = [
-  [
-    "The documents don’t answer",
-    "It says it couldn’t find an answer, shows any close passages, and records the question for a manager to see.",
-  ],
-  [
-    "A policy was replaced",
-    "Older versions rank lower in search and carry a note pointing to the newer policy.",
-  ],
-  [
-    "Staff ask about a managers-only document",
-    "Database rules remove manager documents before search ranks anything, so no text ever reaches the AI.",
-  ],
-  [
-    "A claim’s quote can’t be found in the source",
-    "The whole answer is rejected, because leaving out one claim could hide an exception. You still see the passages.",
-  ],
-  [
-    "The file is a scan with no text",
-    "Scans can’t be read yet. Unreadable pages are listed on the document and flagged on the admin page.",
-  ],
-] as const;
-
 const STEPS = [
-  [
-    "Upload your documents",
-    "Add PDF, Word or Markdown files. A manager can mark a file as managers only, and staff never see it.",
-  ],
-  [
-    "Ask in plain words",
-    "Staff type a question. Search finds the five closest passages by keyword and meaning, after filtering out anything they can’t read.",
-  ],
-  [
-    "Open the source",
-    "Each claim in the answer links to the marked paragraph, and on PDFs you can open the original page to check it yourself.",
-  ],
-  [
-    "Fix the gaps from the admin page",
-    "The admin page lists every question that got no answer and every scanned page with no text, so you know what to add or replace.",
-  ],
+  ["It starts with a question", "Your PDF, Word and Markdown files are already in the binder. Scans without selectable text can’t be read yet."],
+  ["Managers-only files leave first", "If a member of staff is asking, database rules take those files out before search looks at anything."],
+  ["Five passages come forward", "Search matches the words and the meaning, and keeps the five closest passages."],
+  ["One paragraph has the answer", "The answer links to it, marked in the document. On PDFs you can open the original page."],
+  ["Code checks it before you see it", "Every quote must be in the source and every number must match. If not, the answer is rejected."],
 ] as const;
+const TABS = ["#f2b84b", "#9ccbb3", "#eb9c88", "#a9bee3"];
 
 const COMPARISON = [
   [
@@ -98,104 +70,120 @@ export default function Home() {
   return (
     <>
       <header className="border-b border-spine-dark bg-spine text-white">
-        <div className={`${wrap} flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-1 py-1`}>
-          <p className="text-lg font-bold">Document chat</p>
-          <nav aria-label="Page" className="flex gap-5">
-            <a href="#how" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:decoration-2">
-              How it works
-            </a>
-            <a href="#your-version" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:decoration-2">
-              Your version
-            </a>
-          </nav>
+        <div className={`${wrap} flex min-h-14 items-center justify-between gap-3 py-2`}>
+          <p className="text-base font-bold sm:text-lg">Dogear</p>
+          <div className="flex items-center gap-5">
+            <nav aria-label="Page" className="hidden gap-5 sm:flex">
+              <a href="#how" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:decoration-2">
+                How it works
+              </a>
+              <a href="#your-version" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:decoration-2">
+                Your version
+              </a>
+            </nav>
+            <Link
+              href="/library"
+              className="inline-flex min-h-11 items-center justify-center rounded-[5px] bg-white px-3.5 py-2 text-center text-sm font-semibold text-spine-dark transition-colors hover:bg-board"
+            >
+              Ask the sample documents
+            </Link>
+          </div>
         </div>
       </header>
 
-      <main className="flex-1">
-        <section className={`${wrap} grid items-start gap-10 pt-8 pb-16 lg:grid-cols-[5fr_7fr] lg:gap-12 lg:pt-12 lg:pb-24`}>
+      <main className="flex-1 overflow-x-clip">
+        <section className="relative overflow-clip">
+          <div aria-hidden="true" className="edge-tabs">{Array.from({ length: 12 }, (_, i) => <span key={i} style={{ background: TABS[i % 4], animationDelay: `${300 + i * 60}ms` }} />)}</div>
+          <div className={`${wrap} relative grid items-start gap-10 pt-8 pb-14 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[1fr_1.05fr] lg:content-center lg:gap-14 lg:py-10`}>
           <div>
-            <h1 className="text-[2.45rem] leading-[1.05] font-bold text-ink sm:text-5xl">
-              Ask the handbook. See the paragraph.
+            <h1 className="text-[2.7rem] leading-[1.02] font-bold text-ink sm:text-7xl">
+              <Words>Ask the handbook.</Words>{" "}
+              <span className="headline-mark"><Words>See the paragraph.</Words></span>
             </h1>
-            <p className="mt-5 max-w-[44ch] text-lg text-ink">
+            <p className="mt-4 max-w-[44ch] text-lg text-ink">
               Staff ask a question in plain words and get an answer with the exact paragraph it came from. If the documents don’t say, the app says so.
             </p>
-            <div className="mt-7">
+            <div className="mt-6">
               <Link href="/library" className="button">
                 Ask the sample documents
               </Link>
             </div>
-            <p className="mt-4 max-w-[44ch] text-sm text-muted">
-              No sign-up. 12 made-up company documents are ready to ask, one of them for managers only.{providerName() === "scripted" && " This copy runs in test mode: it repeats matching sentences and doesn’t use AI."}
+            <p className="mt-3 max-w-[44ch] text-sm text-muted">
+              No sign-up. 12 made-up company documents are ready to ask, one of them for managers only.
+              {providerName() === "scripted" && " This copy runs in test mode: it repeats matching sentences and doesn’t use AI."}
             </p>
           </div>
-          <AskTheBinder />
-        </section>
-
-        <section className="border-y border-rule bg-white py-16 sm:py-24">
-          <div className={`${wrap} grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.6fr]`}>
-            <div>
-              <h2 className={heading}>It says when it doesn’t know.</h2>
-              <p className="mt-4 max-w-[42ch] text-lg text-muted">
-                Code checks every claim and every number against the retrieved passages before anyone reads the answer.
-              </p>
-            </div>
-            <dl>
-              {SAFEGUARDS.map(([situation, outcome]) => (
-                <div key={situation} className="grid gap-x-8 gap-y-1 border-t border-rule py-5 last:border-b sm:grid-cols-2">
-                  <dt className="font-semibold text-ink">{situation}</dt>
-                  <dd className="text-muted">{outcome}</dd>
-                </div>
-              ))}
-            </dl>
+          <Tilt most={3}><AskTheBinder /></Tilt>
           </div>
         </section>
 
-        <section id="how" className="scroll-mt-4 bg-spine py-16 text-white sm:py-24">
-          <div className={`${wrap} grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.6fr]`}>
-            <div>
-              <h2 className={heading}>How it works</h2>
-              <p className="mt-4 max-w-[40ch] text-lg text-board">
-                From adding a handbook to spotting what is missing from your files.
+        <section id="how" aria-labelledby="how-heading" className="bg-spine text-white">
+          <div className={`${wrap} pt-16 sm:pt-28`}><h2 id="how-heading" className="words-on-scroll text-[2.9rem] leading-none font-bold sm:text-8xl"><Words>Twelve documents. One paragraph.</Words></h2></div>
+          <BinderScene steps={STEPS} />
+        </section>
+
+        <section className="border-y border-rule bg-white py-14 sm:py-20">
+          <div className={`${wrap} grid items-center gap-x-14 gap-y-10 lg:grid-cols-[1.15fr_1fr]`}>
+            <div className="lg:order-2">
+              <h2 className={`${heading} text-ink`}>It knows which policy is out of date.</h2>
+              <p className="mt-4 max-w-[44ch] text-lg text-ink">
+                Older versions rank lower in search and carry a note that points to the newer policy.
+              </p>
+              <p className="mt-3 max-w-[44ch] text-base text-muted">
+                Both stay readable. In this example, agreements signed before January 5, 2026 keep the 2024 terms.
               </p>
             </div>
-            <ol className="grid gap-7 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-8">
-              {STEPS.map(([step, detail], index) => (
-                <li key={step} className="grid grid-cols-[2rem_1fr] gap-x-3 border-t border-white/25 pt-5">
-                  <span aria-hidden="true" className="text-2xl leading-none font-bold text-white">
-                    {index + 1}
-                  </span>
-                  <div>
-                    <h3 className="text-xl font-semibold text-white">{step}</h3>
-                    <p className="mt-1.5 text-board">{detail}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <div className="lg:order-1">
+              <PolicyOverlap />
+            </div>
           </div>
         </section>
 
-        <section id="your-version" className="scroll-mt-4 border-b border-rule bg-white py-16 sm:py-24">
+        <section className="py-14 sm:py-20">
           <div className={wrap}>
-            <h2 className={heading}>What changes in your version</h2>
+            <div className="max-w-[56ch]">
+              <h2 className={`${heading} text-ink`}>Same question, two people.</h2>
+              <p className="mt-4 text-lg text-ink">
+                Database rules remove managers-only documents before search ranks anything, so no text of theirs reaches the AI.
+              </p>
+            </div>
+            <RoleComparison />
+          </div>
+        </section>
+
+        <section className="border-y border-rule bg-white py-14 sm:py-20">
+          <div className={`${wrap} grid items-start gap-x-14 gap-y-8 lg:grid-cols-[1fr_1.15fr]`}>
+            <div>
+              <h2 className={`${heading} text-ink`}>It says when it doesn’t know.</h2>
+              <p className="mt-4 max-w-[44ch] text-lg text-ink">
+                Code checks every claim’s quote and every number against the source. If one can’t be found, the whole answer is rejected and you still see the passages.
+              </p>
+            </div>
+            <UnansweredExample />
+          </div>
+        </section>
+
+        <section id="your-version" className="scroll-mt-4 border-b border-rule bg-white py-14 sm:py-20">
+          <div className={wrap}>
+            <h2 className={`${heading} text-ink`}>What changes in your version</h2>
             <div
               aria-hidden="true"
-              className="mt-8 hidden grid-cols-[13rem_1fr_1fr] gap-x-8 border-b-2 border-ink pb-2 font-semibold text-ink sm:grid"
+              className="mt-8 hidden grid-cols-[12rem_1fr_1fr] gap-x-8 border-b-2 border-ink pb-2.5 font-semibold sm:grid"
             >
               <span />
-              <span>In this demo</span>
-              <span>In your version</span>
+              <span className="text-muted">In this demo</span>
+              <span className="text-spine">In your version</span>
             </div>
             <dl className="mt-6 sm:mt-0">
               {COMPARISON.map(([part, demo, yours]) => (
-                <div key={part} className="grid gap-x-8 gap-y-1 border-b border-rule py-4 sm:grid-cols-[13rem_1fr_1fr]">
+                <div key={part} className="grid gap-x-8 gap-y-2 border-b border-rule py-4 sm:grid-cols-[12rem_1fr_1fr]">
                   <dt className="font-bold text-ink">{part}</dt>
                   <dd className="text-muted">
                     <span className="font-semibold text-ink sm:sr-only">In this demo: </span>
                     {demo}
                   </dd>
-                  <dd className="text-ink">
-                    <span className="font-semibold sm:sr-only">In your version: </span>
+                  <dd className="border-l-2 border-spine pl-3 text-ink sm:border-l-0 sm:pl-0">
+                    <span className="font-semibold text-spine sm:sr-only">In your version: </span>
                     {yours}
                   </dd>
                 </div>
@@ -203,20 +191,22 @@ export default function Home() {
             </dl>
 
             <h2 className="mt-14 text-2xl font-bold text-ink">Questions</h2>
-            <dl className="mt-5 grid gap-x-16 gap-y-7 sm:grid-cols-2">
+            <dl className="mt-6 grid gap-x-12 gap-y-6 sm:grid-cols-2">
               {QUESTIONS.map(([question, answer]) => (
-                <div key={question}>
+                <div key={question} className="border-t border-rule pt-4">
                   <dt className="text-lg font-semibold text-ink">{question}</dt>
-                  <dd className="mt-1 max-w-[54ch] text-muted">{answer}</dd>
+                  <dd className="mt-1.5 max-w-[54ch] text-base text-muted">{answer}</dd>
                 </div>
               ))}
             </dl>
           </div>
         </section>
 
-        <section className={`${wrap} flex flex-wrap items-center justify-between gap-x-12 gap-y-6 py-14 sm:py-20`}>
-          <h2 className={`${heading} max-w-[20ch] text-ink`}>Try asking the sample documents.</h2>
-          <div className="flex flex-wrap items-center gap-3">
+        <section className="relative overflow-clip bg-board">
+          <div aria-hidden="true" className="foot-tabs">{Array.from({ length: 12 }, (_, i) => <span key={i} style={{ background: TABS[i % 4], "--i": i } as CSSProperties} />)}</div>
+          <div className={`${wrap} relative pt-20 pb-44 sm:pt-32 sm:pb-56`}>
+          <h2 className="words-on-scroll max-w-[13ch] text-[2.9rem] leading-none font-bold text-ink sm:text-8xl"><Words>Try asking the sample documents.</Words></h2>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/library" className="button">
               Ask the sample documents
             </Link>
@@ -225,6 +215,7 @@ export default function Home() {
                 Ask for one like this
               </a>
             )}
+          </div>
           </div>
         </section>
       </main>

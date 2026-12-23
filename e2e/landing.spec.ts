@@ -16,6 +16,7 @@ for (const width of [360, 768, 1440]) {
     await page.getByRole("button", { name: "Manager", exact: true }).click();
     await expect(answer).toContainText("$24");
     await expect(page.getByRole("link", { name: "Ask for one like this" })).toHaveCount(0); // No CONTACT_URL is set.
+    for (const name of ["It knows which policy is out of date.", "Same question, two people.", "It says when it doesn’t know."]) await expect(page.getByRole("heading", { name })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.getByRole("link", { name: "Ask the sample documents" }).first().click();
     await expect(page.getByRole("heading", { name: "Staff documents", level: 1 })).toBeVisible();

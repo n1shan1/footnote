@@ -138,8 +138,8 @@ export function AskTheBinder() {
         </p>
 
         {outcome.page ? (
-          <div className="mt-4 sm:mr-28">
-            <div className="page relative border border-rule p-5 sm:p-6">
+          <div className="hinge mt-4 sm:mr-28">
+            <div key={sweepKey} className="turn page relative border border-rule p-5 sm:p-6">
               <span
                 style={{ background: outcome.page.tabColor }}
                 className="mb-3 inline-block rounded-sm px-2.5 py-1 text-sm font-semibold text-ink sm:absolute sm:top-4 sm:left-full sm:mb-0 sm:w-26 sm:rounded-l-none sm:rounded-r-md sm:px-3 sm:py-1.5"
