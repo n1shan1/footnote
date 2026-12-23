@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { strToU8, zipSync } from "fflate";
 import { marked, type Token, type Tokens } from "marked";
 import PDFDocument from "pdfkit";
-import { samples, type Sample } from "./samples.ts";
+import { samples, scan, type Sample } from "./samples.ts";
 
 const COMPANY = "Harrow & Pike Roofing";
 const day = (date: string) => new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(date));
@@ -81,3 +81,10 @@ for (const sample of samples) {
   else writeFileSync(sample.file, sample.markdown.replace(/^(# .*\n)/, `$1\nIn force from ${day(sample.effective)}\n`) + "\nConcept project, invented content.\n");
   console.log(`${sample.slug}.${sample.format}`);
 }
+
+const picture = new PDFDocument({ size: "LETTER", info: { Title: "Scan", CreationDate: new Date("2025-01-06"), ModDate: new Date("2025-01-06") } });
+const scanned = picture.pipe(createWriteStream(scan.file));
+picture.rect(40, 40, 532, 712).fill("#eee");
+for (let y = 100; y < 700; y += 40) picture.rect(80, y, 14, 14).stroke("#777").rect(110, y + 2, 180 + (y * 7) % 240, 9).fill("#999");
+picture.end();
+await finished(scanned);

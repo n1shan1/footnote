@@ -33,10 +33,11 @@ beforeAll(async () => { [ana, ben] = await Promise.all([visitor(), visitor()]); 
 afterAll(async () => { await Promise.all(userIds.map((id) => admin.auth.admin.deleteUser(id))); });
 
 describe("company documents", () => {
-  it("hold the same original files and text as the sample folder, and anyone can read them", async () => {
-    const anyone = client("SUPABASE_PUBLISHABLE_KEY");
+  it("hold the same original files and text as the sample folder, and the right people can read them", async () => {
+    const anyone = client("SUPABASE_PUBLISHABLE_KEY"), manager = await visitor();
+    await manager.rpc("choose_demo_role", { p_role: "manager" }).throwOnError();
     for (const sample of samples) {
-      const { data: d } = await anyone.from("document").select("*, document_file(bytes), block(*)").eq("slug", sample.slug).order("position", { referencedTable: "block" }).single().throwOnError();
+      const { data: d } = await (sample.audience === "manager" ? manager : anyone).from("document").select("*, document_file(bytes), block(*)").eq("slug", sample.slug).order("position", { referencedTable: "block" }).single().throwOnError();
       const file = new Uint8Array(readFileSync(sample.file));
       expect(Buffer.compare(fromHex(d.document_file!.bytes), file), sample.slug).toBe(0);
       const { blocks } = await extract(sample.format, file);

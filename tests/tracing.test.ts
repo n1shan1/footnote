@@ -61,8 +61,9 @@ describe.each(samples)("$slug.$format", (sample) => {
   }
 });
 
-it("covers the ten topics, with one outdated policy that points to its replacement", () => {
-  expect(new Set(samples.map((s) => s.topic)).size).toBe(10);
+it("covers ten topics for staff and one for managers, with one outdated policy that points to its replacement", () => {
+  expect(new Set(samples.filter((s) => s.audience === "staff").map((s) => s.topic)).size).toBe(10);
+  expect(samples.filter((s) => s.audience === "manager").map((s) => s.slug)).toEqual(["manager-guide"]);
   expect(samples.filter((s) => s.replacedBy).map((s) => [s.slug, s.replacedBy])).toEqual([["refunds-2024", "refunds-2026"]]);
   expect(new Set(samples.map((s) => s.format))).toEqual(new Set(["pdf", "docx", "md"]));
 });

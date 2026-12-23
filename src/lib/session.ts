@@ -20,6 +20,15 @@ export function userClient(jar: CookieJar) {
   });
 }
 
+export type Role = "staff" | "manager";
+
+/** For showing the right controls. The database applies the role itself. */
+export const myRole = cache(async (): Promise<Role> => {
+  if (!(await cookies()).getAll().some((c) => c.name.includes("auth-token"))) return "staff";
+  const { data } = await (await session()).rpc("my_role");
+  return data === "manager" ? "manager" : "staff";
+});
+
 export const session = cache(async () => {
   const jar = await cookies();
   return userClient({

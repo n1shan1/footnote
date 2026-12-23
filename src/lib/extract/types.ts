@@ -25,7 +25,7 @@ export interface Extraction {
 /** The message is shown to the person who uploaded the file. */
 export class ExtractError extends Error {}
 
-export const MAX_FILE_BYTES = 5 * 1024 * 1024;
+export const MAX_FILE_BYTES = 4 * 1024 * 1024; // Vercel refuses requests over 4.5 MB.
 export const MAX_PAGES = 200;
 export const MAX_BLOCKS = 5000;
 export const MAX_BLOCK_CHARS = 10_000;

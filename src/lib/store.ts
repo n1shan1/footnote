@@ -7,11 +7,11 @@ const STALLED_MS = 2 * 60_000;
 
 export async function listDocuments() {
   const { data } = await (await session()).from("document")
-    .select("id, owner_id, filename, title, topic, kind, status, error, page_count, effective_on, replaced_by, started_at, created_at")
+    .select("id, owner_id, filename, title, topic, kind, status, error, audience, page_count, effective_on, replaced_by, started_at, created_at")
     .order("topic").order("effective_on", { ascending: false }).order("created_at", { ascending: false }).throwOnError();
   const now = Date.now();
   return data.map((d) => ({
-    id: d.id, mine: !!d.owner_id, filename: d.filename, title: d.title, topic: d.topic, kind: d.kind as FileKind, error: d.error,
+    id: d.id, mine: !!d.owner_id, filename: d.filename, title: d.title, topic: d.topic, kind: d.kind as FileKind, error: d.error, managersOnly: d.audience === "manager",
     pageCount: d.page_count, effectiveOn: d.effective_on, replaced: !!d.replaced_by,
     status: d.status === "processing" && now - Date.parse(d.started_at) > STALLED_MS ? "stalled" as const : d.status as "processing" | "ready" | "failed",
   }));
@@ -29,7 +29,7 @@ export async function getDocument(id: string) {
   ]);
   return {
     id: d.id, title: d.title, filename: d.filename, kind: d.kind as FileKind, pageCount: d.page_count, emptyPages: d.empty_pages,
-    effectiveOn: d.effective_on, replacedBy: d.replaced_by ? newer : null, blocks,
+    effectiveOn: d.effective_on, managersOnly: d.audience === "manager", replacedBy: d.replaced_by ? newer : null, blocks,
   };
 }
 
@@ -42,4 +42,10 @@ async function allBlocks(id: string) {
     all.push(...(data as typeof all));
     if (data.length < 1000) return all;
   }
+}
+
+/** Empty unless the visitor is a manager. */
+export async function listUnanswered() {
+  const { data } = await (await session()).from("unanswered").select("id, question, times, asked_at").order("times", { ascending: false }).order("asked_at", { ascending: false }).throwOnError();
+  return data;
 }

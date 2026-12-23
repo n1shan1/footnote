@@ -1,5 +1,5 @@
 // Asks the function in supabase/functions/embed for the meaning of each text, as 384 numbers.
-const BATCH = 8;
+const BATCH = 4; // Supabase allows a function 2 seconds of processor time.
 
 export async function embed(texts: string[], timeoutMs = 40_000): Promise<string[]> {
   const { SUPABASE_URL, EMBED_KEY } = process.env;

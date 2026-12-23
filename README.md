@@ -2,11 +2,13 @@
 
 Staff ask a question and get an answer with the exact source. This is a concept project for an invented company, Harrow & Pike Roofing.
 
-**Built so far: steps 1 to 3 of 4.** Staff can upload documents, ask a question, and get a written answer with a link to the paragraph behind each claim. If the documents don't answer, the app says so. Staff roles and the admin view come in step 4.
+Staff can upload documents, ask a question, and get a written answer with a link to the paragraph behind each claim. If the documents don't answer, the app says so. Some documents are for managers only, and managers get a page that shows unanswered questions and unreadable files.
+
+All four planned steps are built. Answers from Claude haven't been tested yet: see [Testing with Claude](#testing-with-claude). It hasn't been deployed yet: see [Go live](#go-live).
 
 ## Set up
 
-You need Node 26 and Docker.
+You need Docker and Node 24 or later. It was tested with Node 26.
 
 ```bash
 npm install
@@ -17,13 +19,14 @@ npm run samples:load
 npm run dev                  # http://localhost:3002
 ```
 
-## Two-minute demo
+## Three-minute demo
 
 1. Ask "Can I start a job without a signed quote?" Open the source under the answer. The paragraph is marked: page 1, Signed quotes and starting work.
 2. Ask "What is the wifi password at the office?" The app says it couldn't find that.
-3. Choose **Open this page** under any marked paragraph to see the same words in the original PDF.
-4. Open **Refund policy 2024**. It says it is out of date and links to the 2026 policy.
-5. Upload a PDF, Word or Markdown file of your own.
+3. Choose **Switch to manager**, then **Switch to staff**. Ask "What is the starting hourly wage for a technician?" Staff get no answer. Switch to manager and ask again: the answer comes from the manager guide. The staff question is on the **Admin** page.
+4. Choose **Open this page** under any marked paragraph to see the same words in the original PDF.
+5. Open **Refund policy 2024**. It says it is out of date and links to the 2026 policy.
+6. Upload a PDF, Word or Markdown file of your own.
 
 ## How a source is kept
 
@@ -76,15 +79,57 @@ These checks can't tell whether a claim describes its quote fairly. That is why 
 
 **Cost limits.** Each address gets 30 written answers a day and the site gets 300. Spending stops at $10 a month. Set a cap in the Claude Console too.
 
-**Testing with Claude.** `npm run evaluate -- --yes` asks 10 questions the documents don't answer and 40 they do. It needs a key, costs money and stops at about $2. **It hasn't been run yet**, so the quality of Claude's answers is unknown. The automated tests use the stand-in and prepared replies.
+### Testing with Claude
+
+`npm run evaluate -- --yes` asks 10 questions the documents don't answer and 40 they do. It needs a key, costs money and stops at about $2. **It hasn't been run yet**, so the quality of Claude's answers is unknown. Run it before you go live. The automated tests use the stand-in and prepared replies.
+
+## How roles work
+
+One database rule decides who can read a document. Files, text, search passages and answers all go through it, so a manager document is removed before search ranks anything and before any text reaches the model. `tests/roles.db.test.ts` tries nine routes to a manager document as staff, as a visitor with no role and signed out. All of them return nothing.
+
+In the demo, a visitor can try both roles. A real account can't change its own role: only the server's secret key can write to `member`. For a real company, add sign-in, remove `choose_demo_role` and set each person's role in `member`.
 
 ## Decisions
 
-- **Original files are kept in the database**, not in file storage. Deleting a visitor then always deletes their files. The limits are 5 MB a file, 10 files a visitor and 1 GB in total. A real customer with many large files should use file storage.
+- **Original files are kept in the database**, not in file storage. Deleting a visitor then always deletes their files. The limits are 4 MB a file (Vercel refuses requests over 4.5 MB), 10 files a visitor and 1 GB in total. A real customer with many large files should use file storage.
 - **Files are untrusted.** The type is decided by the contents. Word files are checked for size before unpacking. Document text is only ever shown as text.
-- **Uploads are private.** The first upload creates an anonymous visitor. Row-level security limits each visitor to the company documents and their own. An hourly job deletes visitors after 24 hours.
+- **Uploads are private.** The first upload creates an anonymous visitor. Row-level security limits each visitor to the company documents and their own. An hourly job deletes visitors after 24 hours, so everything is gone within 25.
 - **Reading happens after the upload reply**, in the same server process. If the server stops part way, the visitor can try again after two minutes.
-- **Hosting** isn't chosen. It needs a Node server and Supabase with `pg_cron` and the `embed` function. `CLIENT_IP_HEADER` must match the host, or the limit on new visitors won't work.
+
+## Go live
+
+You need a Supabase project, a host that runs Next.js on Node (for example Vercel), and a Claude API key. Check each provider's current prices first.
+
+1. **Connect Supabase.** This asks which project to use:
+
+   ```bash
+   npx supabase login
+   npx supabase link
+   ```
+2. **Create the tables.** Read the list of changes before you accept:
+
+   ```bash
+   npx supabase db push
+   ```
+3. **Add the model for meaning search.** Make a new random `EMBED_KEY` for production, for example with `openssl rand -hex 24`. Put it in `supabase/functions/.env.live` as `EMBED_KEY=...`, then:
+
+   ```bash
+   npx supabase secrets set --env-file supabase/functions/.env.live
+   npx supabase functions deploy embed --no-verify-jwt
+   ```
+4. **Change two settings in the Supabase dashboard**, under Authentication. Turn on anonymous sign-ins. Raise their hourly limit to about 300, because all visitors reach Supabase from your server's address. Don't use `supabase config push`, because this project's file has local addresses in it.
+5. **Load the documents.** Copy `.env.example` to `.env.live` and fill in the production values. Keep that name: Next.js would load `.env.production.local` by itself, and your local tests would then use the live database. Then:
+
+   ```bash
+   node --env-file=.env.live scripts/load-samples.ts
+   ```
+6. **Set a spending cap** in the Claude Console.
+7. **Deploy the app** with the same values as environment variables on the host. Set `CLIENT_IP_HEADER` to the header in which your host puts the visitor's address. If it is wrong, visitors can avoid the limits or all share one. If a required value is missing, every page returns an error and the server log names the value.
+8. **Check it.** `/api/health` should return `{"documents":true,"meaning":true}`. Run the demo above once, then point an uptime monitor at that address.
+
+**If something goes wrong:** to stop spending at once, set `ANSWERS_PER_DAY=0` and redeploy. Questions still show the closest passages. To undo a release, redeploy the previous one. Migrations only go forward, so back up the database before a new one.
+
+**Hosted speed isn't known.** Reading a long file took about 0.12 seconds per passage on a laptop. If long files stop part way on your host, lower `MAX_PASSAGES` in `src/lib/passages.ts`.
 
 ## Tests
 
@@ -108,7 +153,8 @@ npm run test:e2e    # browser tests on a production build
 - PDF headings are found by text size, so bold headings at normal size are read as paragraphs.
 - Bullets that a PDF draws as shapes can join into one paragraph. The words, page and section stay right.
 - Footnotes, comments, headers and footers in Word files are left out.
-- Everyone sees all company documents. Staff and manager roles come in step 4.
+- A question is saved for the Admin page only after the visitor has uploaded a file or switched role once. Before that they have no private area to save it in.
+- The demo has no sign-in for real staff, and company documents are added with a script, not on screen.
 
 ## Licences
 

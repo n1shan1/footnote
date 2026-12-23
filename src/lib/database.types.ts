@@ -59,14 +59,14 @@ isOneToOne: false
                   ]
                 },"document": {
                   Row: {
-                    "created_at": string,"effective_on": string | null,"empty_pages": (number)[],"error": string | null,"filename": string,"id": string,"kind": string,"owner_id": string | null,"page_count": number | null,"replaced_by": string | null,"sha256": string,"size": number,"slug": string | null,"started_at": string,"status": string,"title": string,"topic": string | null
+                    "audience": string,"created_at": string,"effective_on": string | null,"empty_pages": (number)[],"error": string | null,"filename": string,"id": string,"kind": string,"owner_id": string | null,"page_count": number | null,"replaced_by": string | null,"sha256": string,"size": number,"slug": string | null,"started_at": string,"status": string,"title": string,"topic": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"effective_on"?: string | null,"empty_pages"?: (number)[],"error"?: string | null,"filename": string,"id"?: string,"kind": string,"owner_id"?: string | null,"page_count"?: number | null,"replaced_by"?: string | null,"sha256": string,"size": number,"slug"?: string | null,"started_at"?: string,"status"?: string,"title": string,"topic"?: string | null
+                    "audience"?: string,"created_at"?: string,"effective_on"?: string | null,"empty_pages"?: (number)[],"error"?: string | null,"filename": string,"id"?: string,"kind": string,"owner_id"?: string | null,"page_count"?: number | null,"replaced_by"?: string | null,"sha256": string,"size": number,"slug"?: string | null,"started_at"?: string,"status"?: string,"title": string,"topic"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"effective_on"?: string | null,"empty_pages"?: (number)[],"error"?: string | null,"filename"?: string,"id"?: string,"kind"?: string,"owner_id"?: string | null,"page_count"?: number | null,"replaced_by"?: string | null,"sha256"?: string,"size"?: number,"slug"?: string | null,"started_at"?: string,"status"?: string,"title"?: string,"topic"?: string | null
+                    "audience"?: string,"created_at"?: string,"effective_on"?: string | null,"empty_pages"?: (number)[],"error"?: string | null,"filename"?: string,"id"?: string,"kind"?: string,"owner_id"?: string | null,"page_count"?: number | null,"replaced_by"?: string | null,"sha256"?: string,"size"?: number,"slug"?: string | null,"started_at"?: string,"status"?: string,"title"?: string,"topic"?: string | null
                   }
                   Relationships: [
                     {
@@ -96,6 +96,20 @@ isOneToOne: true
       referencedRelation: "document"
       referencedColumns: ["id"]
     }
+                  ]
+                },"member": {
+                  Row: {
+                    "role": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "role": string,"user_id": string
+                  }
+                  Update: {
+                    "role"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"passage": {
                   Row: {
@@ -131,6 +145,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"unanswered": {
+                  Row: {
+                    "asked_at": string,"id": number,"owner_id": string,"question": string,"times": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "asked_at"?: string,"id"?: never,"owner_id": string,"question": string,"times"?: number
+                  }
+                  Update: {
+                    "asked_at"?: string,"id"?: never,"owner_id"?: string,"question"?: string,"times"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -138,7 +166,7 @@ isOneToOne: false
           }
           Functions: {
             "add_document":
-{ Args: { "p_bytes": string,"p_filename": string,"p_kind": string,"p_sha256": string }; Returns: string
+{ Args: { "p_audience"?: string,"p_bytes": string,"p_filename": string,"p_kind": string,"p_sha256": string }; Returns: string
                            },
 "allow_use":
 { Args: { "p_client": string,"p_limit": number }; Returns: boolean
@@ -148,14 +176,26 @@ isOneToOne: false
               "id": number,"refused": string
             }[]
                            },
+"choose_demo_role":
+{ Args: { "p_role": string }; Returns: undefined
+                           },
 "clear_old_demos":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "delete_document":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"dismiss_unanswered":
+{ Args: { "p_id": number }; Returns: undefined
+                           },
 "finish_ai_use":
 { Args: { "p_cost": number,"p_id": number }; Returns: undefined
+                           },
+"log_unanswered":
+{ Args: { "p_question": string }; Returns: undefined
+                           },
+"my_role":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "retry_document":
 { Args: { "p_id": string }; Returns: boolean

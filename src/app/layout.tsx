@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Header } from "@/components/header";
 import "./globals.css";
 
 // Made by the Braille Institute to keep similar letters easy to tell apart, which suits people reading manuals.
@@ -22,9 +23,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={atkinson.variable}>
       <body className="flex min-h-svh flex-col font-sans text-[1.0625rem] antialiased">
+        <Header />
         {children}
         <footer className="mx-auto w-full max-w-6xl px-4 py-8 text-sm text-muted sm:px-6">
-          <p><strong className="font-semibold text-ink">Concept project.</strong> Harrow & Pike Roofing and its documents are invented. Files you upload are private to you and deleted after a day.</p>
+          <p><strong className="font-semibold text-ink">Concept project.</strong> Harrow & Pike Roofing and its documents are invented. Your uploads and questions are private to you and deleted within 25 hours. To write an answer, the app may send your question and the closest passages to an AI provider, Anthropic. Don&rsquo;t upload anything confidential.</p>
         </footer>
       </body>
     </html>

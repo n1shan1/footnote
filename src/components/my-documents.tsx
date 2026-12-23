@@ -38,7 +38,7 @@ function Item({ document: d }: { document: DocumentSummary }) {
     <li className="px-4 py-3">
       {d.status === "ready" ? <Link href={`/documents/${d.id}`} className="link font-semibold break-words">{d.title}</Link> : <p className="font-semibold break-words">{d.filename}</p>}
       <p className={`text-sm break-words ${problem ? "font-semibold text-alarm" : "text-muted"}`}>
-        {problem ?? (d.status === "processing" ? "Reading the text…" : `Ready. ${KIND_NAMES[d.kind]}${d.pageCount ? `, ${pages(d.pageCount)}` : ""}`)}
+        {problem ?? (d.status === "processing" ? "Reading the text…" : `Ready. ${d.managersOnly ? "Managers only. " : ""}${KIND_NAMES[d.kind]}${d.pageCount ? `, ${pages(d.pageCount)}` : ""}`)}
       </p>
       {error && <p role="alert" className="text-sm font-semibold text-alarm">{error}</p>}
       <div className="flex flex-wrap gap-x-5 text-sm">

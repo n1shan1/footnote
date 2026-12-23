@@ -1,26 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
-import { expect, test as base, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
-process.loadEnvFile(".env.local"); // Lets the tests remove what they upload.
-const admin = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
-
-/** The library. Fails on any browser error, and deletes the visitor's uploads afterwards. */
-const test = base.extend<{ library: Page }>({
-  library: async ({ page }, run) => {
-    const problems: string[] = [];
-    // A refused upload is also logged by the browser. The tests that expect one check its message.
-    page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/status of 4\d\d/.test(m.text())) problems.push(m.text()); });
-    page.on("pageerror", (e) => problems.push(e.message));
-    await page.goto("/");
-    await run(page);
-    const cookies = (await page.context().cookies()).filter((c) => c.name.includes("auth-token")).sort((a, b) => a.name.localeCompare(b.name));
-    if (cookies.length) {
-      const session = JSON.parse(Buffer.from(cookies.map((c) => c.value).join("").replace("base64-", ""), "base64url").toString());
-      await admin.auth.admin.deleteUser(session.user.id);
-    }
-    expect(problems).toEqual([]);
-  },
-});
 const upload = (page: Page, ...files: { name: string; body: string }[]) =>
   page.getByLabel("Files to upload").setInputFiles(files.map((f) => ({ name: f.name, mimeType: "text/plain", buffer: Buffer.from(f.body) })));
 
@@ -68,8 +48,9 @@ test("uploads a PDF, a Word file and Markdown, then opens and deletes one", asyn
   const stranger = await browser.newContext();
   const address = page.url().split("#")[0];
   expect((await stranger.request.get(`${address}/file`)).status()).toBe(404);
-  // The page's status is 200, because the loading message is sent before the document is looked up.
-  const theirs = await (await stranger.request.get(address)).text();
+  const refused = await stranger.request.get(address);
+  expect(refused.status()).toBe(404);
+  const theirs = await refused.text();
   expect(theirs).toContain("no document at this address");
   expect(theirs).not.toMatch(/Yard rules|Lock the gate/);
   expect(await (await page.request.get(address)).text()).toContain("Lock the gate");
@@ -94,8 +75,8 @@ test("explains files it can't take or can't read", async ({ library: page }) => 
 
   await upload(page, { name: "again.pdf", body: "%PDF-1.7 broken" });
   await expect(page.getByText("You've already uploaded this file.")).toBeVisible();
-  await page.getByLabel("Files to upload").setInputFiles({ name: "big.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(5 * 1024 * 1024 + 1) });
-  await expect(page.getByText("This file is over 5 MB. Upload a smaller one.")).toBeVisible();
+  await page.getByLabel("Files to upload").setInputFiles({ name: "big.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(4 * 1024 * 1024 + 1) });
+  await expect(page.getByText("This file is over 4 MB. Upload a smaller one.")).toBeVisible();
 });
 
 test("shows a clear page for an address that doesn't exist", async ({ page }) => {
@@ -110,6 +91,10 @@ for (const width of [360, 768, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await fits();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Harrow & Pike Roofing" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Switch to manager" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Upload a document" })).toBeFocused();
     await page.keyboard.press("Tab");

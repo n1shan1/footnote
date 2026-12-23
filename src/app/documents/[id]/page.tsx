@@ -13,6 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: (await load((await params).id)).title };
 }
 
+// There is no loading.tsx here. It would arrive before the text, and the browser would have nothing to scroll to.
 export default async function DocumentPage({ params, searchParams }: Props) {
   const { from, to } = await searchParams; // The blocks of a passage opened from search.
   const cited = (b: Placed) => b.position >= Number(from) && b.position <= Number(to);
@@ -26,7 +27,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
       <div className="mt-2 grid gap-8 lg:grid-cols-[17rem_1fr]">
         <aside className="lg:sticky lg:top-6 lg:max-h-[calc(100svh-3rem)] lg:self-start lg:overflow-y-auto lg:p-1">
           <p className="text-xl font-bold break-words">{d.title}</p>
-          <p className="mt-1 text-sm text-muted">{KIND_NAMES[d.kind]}{d.pageCount ? `, ${pages(d.pageCount)}` : ""}{d.effectiveOn ? `, in force from ${formatDay(d.effectiveOn)}` : ""}</p>
+          <p className="mt-1 text-sm text-muted">{d.managersOnly ? "Managers only. " : ""}{KIND_NAMES[d.kind]}{d.pageCount ? `, ${pages(d.pageCount)}` : ""}{d.effectiveOn ? `, in force from ${formatDay(d.effectiveOn)}` : ""}</p>
           <a href={`/documents/${d.id}/file`} className="link inline-flex min-h-11 items-center" target={d.kind === "docx" ? undefined : "_blank"}>{d.kind === "docx" ? "Download" : "Open"} the original file</a>
           {headings.length > 0 && (
             <nav aria-label="Contents" className="mt-3 border-t border-field pt-3">
