@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/* A site-office binder: white pages with colored index tabs. Highlighter pink marks a source, and nothing else. */
+@theme {
+  --color-board: #dde6df;
+  --color-ink: #18231c;
+  --color-muted: #4d5b52;
+  --color-rule: #c4d0c7;
+  --color-field: #738379;
+  --color-spine: #1d4d3a;
+  --color-spine-dark: #13382a;
+  --color-marker: #ffc2dd;
+  --color-alarm: #a3271a;
+  --font-sans: var(--font-atkinson), sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 6rem;
+  }
+  body {
+    background: var(--color-board);
+    color: var(--color-ink);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid #1558c0;
+  outline-offset: 2px;
+}
+
+@layer components {
+  .page {
+    background: #fff;
+    border-radius: 3px;
+  }
+  .button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    background: var(--color-spine);
+    padding: 0.5rem 1rem;
+    color: #fff;
+    font-weight: 600;
+    transition: background-color 120ms;
+  }
+  .button:hover:not(:disabled) {
+    background: var(--color-spine-dark);
+  }
+  .button:disabled {
+    opacity: 0.6;
+  }
+  .link {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* A block that has been opened as a source: highlighted, with where it came from written under it. */
+.source {
+  display: none;
+}
+.block:target > .words {
+  background: var(--color-marker);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.1em 0.2em;
+  margin-inline: -0.2em;
+}
+.block:target > .source {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
