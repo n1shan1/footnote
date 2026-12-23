@@ -27,3 +27,4 @@ export async function search(question: string) {
     })),
   };
 }
+export type FoundPassage = Extract<Awaited<ReturnType<typeof search>>, { limited: false }>["passages"][number];

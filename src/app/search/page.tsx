@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { SearchForm } from "@/components/search-form";
-import { MAX_QUESTION, search } from "@/lib/search";
-import { sourceOf } from "@/lib/words";
+import { ask, type Answer } from "@/lib/ask";
+import { MAX_QUESTION, search, type FoundPassage } from "@/lib/search";
+import { passageLink, sourceOf } from "@/lib/words";
+
+export const maxDuration = 60; // Seconds, including the written answer.
 
 type Props = { searchParams: Promise<{ q?: string | string[] }> };
 const read = async (props: Props) => [(await props.searchParams).q ?? ""].flat()[0].trim().slice(0, MAX_QUESTION);
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const question = await read(props);
-  return { title: question ? `Search: ${question}` : "Search", robots: { index: false } };
+  return { title: question || "Ask", robots: { index: false } };
 }
 
 export default async function SearchPage(props: Props) {
@@ -18,31 +22,73 @@ export default async function SearchPage(props: Props) {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
       <Link href="/" className="link inline-flex min-h-11 items-center">All documents</Link>
-      <h1 className="sr-only">Search the documents</h1>
+      <h1 className="sr-only">Ask the documents</h1>
       <div className="mt-2"><SearchForm key={question} question={question} /></div>
       {result?.limited && <p role="alert" className="mt-6 font-semibold text-alarm">You&rsquo;ve searched many times in the last hour. Try again later, or open a document from the list.</p>}
       {result && !result.limited && (
-        <section aria-labelledby="results" className="mt-8">
-          <h2 id="results" className="text-xl font-bold">{result.passages.length ? "Closest passages" : "Nothing matches"}</h2>
-          <p className="mt-1 text-muted">
-            {result.passages.length ? "These are the closest matches. They may not answer your question." : "Try other words, or open a document from the list."}
-            {result.wordsOnly && " Search by meaning isn’t available right now, so these match your words only."}
-          </p>
-          <ol className="mt-4 space-y-4">
-            {result.passages.map((p) => (
-              <li key={p.id} className="page p-5 sm:p-6">
-                <h3 className="text-lg font-bold break-words">
-                  {/* A full page load, so the browser scrolls to the passage and marks it. */}
-                  <a href={`/documents/${p.documentId}?from=${p.first}&to=${p.last}#b${p.first}`} className="link">{p.title}</a>
-                </h3>
-                <p className="text-sm break-words text-muted">{sourceOf(p, p.title)}</p>
-                {p.outOfDate && <p className="mt-1 text-sm font-semibold text-alarm">Out of date. A newer version replaced this document.</p>}
-                <p className="mt-3 break-words whitespace-pre-line">{p.body}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <>
+          <section aria-labelledby="answer" aria-live="polite" className="mt-8">
+            <h2 id="answer" className="text-xl font-bold">Answer</h2>
+            <Suspense key={question} fallback={<p className="mt-3 text-muted">Reading the closest passages…</p>}>
+              <Written question={question} passages={result.passages} />
+            </Suspense>
+          </section>
+          {result.passages.length > 0 && <Passages passages={result.passages} wordsOnly={result.wordsOnly} />}
+        </>
       )}
     </main>
+  );
+}
+
+const WITHOUT: Record<Exclude<Answer["status"], "answered">, string> = {
+  not_found: "I couldn’t find that in the documents. Ask the office, or try other words.",
+  failed: "The written answer didn’t pass its source check, or didn’t arrive. Try again, or read the closest passages below.",
+  client: "You’ve reached today’s limit for written answers. The closest passages are below.",
+  day: "Written answers have reached today’s limit. The closest passages are below.",
+  month: "Written answers are paused until next month. The closest passages are below.",
+};
+
+async function Written({ question, passages }: { question: string; passages: FoundPassage[] }) {
+  const answer = await ask(question, passages);
+  if (answer.status !== "answered") return <p className="mt-3 text-lg">{WITHOUT[answer.status]}</p>;
+  return (
+    <>
+      <ul className="mt-3 space-y-4 border-l-4 border-spine pl-4 sm:pl-5">
+        {answer.claims.map((c, i) => {
+          const p = passages[c.source];
+          return (
+            <li key={i}>
+              <p className="text-xl break-words">{c.text}</p>
+              <p className="mt-0.5 text-sm break-words text-muted">
+                Source: <a href={passageLink(p.documentId, c.from, c.to)} className="link text-ink">{p.title}</a>, {sourceOf(p, p.title)}
+                {p.outOfDate && <strong className="font-semibold text-alarm"> (out of date)</strong>}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-4 text-sm text-muted">{answer.quotedOnly ? "Quoted word for word. No AI model is connected to this copy." : "Written by AI from the passages below. Open the source before you act on it."}</p>
+    </>
+  );
+}
+
+function Passages({ passages, wordsOnly }: { passages: FoundPassage[]; wordsOnly: boolean }) {
+  return (
+    <section aria-labelledby="passages" className="mt-10">
+      <h2 id="passages" className="text-xl font-bold">Closest passages</h2>
+      <p className="mt-1 text-muted">
+        These may not answer your question.{wordsOnly && " Search by meaning isn’t available right now, so they match your words only."}
+      </p>
+      <ol className="mt-4 space-y-4">
+        {passages.map((p) => (
+          <li key={p.id} className="page p-5 sm:p-6">
+            <h3 className="text-lg font-bold break-words"><a href={passageLink(p.documentId, p.first, p.last)} className="link">{p.title}</a></h3>
+            <p className="text-sm break-words text-muted">{sourceOf(p, p.title)}</p>
+            {p.outOfDate && <p className="mt-1 text-sm font-semibold text-alarm">Out of date. A newer version replaced this document.</p>}
+            <p className="mt-3 break-words whitespace-pre-line">{p.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

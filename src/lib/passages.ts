@@ -5,7 +5,7 @@ export interface Passage { first: number; last: number; section: string[]; page:
 const MAX_CHARS = 900;
 export const MAX_PASSAGES = 400; // About 45 seconds of work.
 
-/** Groups neighboring blocks for search. A passage never crosses a section or a page, so its source is exact. */
+/** Groups neighboring blocks for search. Each line of a passage is one block, or part of a long one. A passage never crosses a section or a page, so its source is exact. */
 export function toPassages(blocks: Block[]): Passage[] {
   const passages: Passage[] = [];
   blocks.forEach((b, i) => {
@@ -13,7 +13,7 @@ export function toPassages(blocks: Block[]): Passage[] {
     const position = i + 1; // The database counts from 1.
     for (const text of pieces(b.text)) {
       const open = passages.at(-1);
-      if (open && open.page === b.page && open.section.join("\n") === b.section.join("\n") && open.body.length + text.length < MAX_CHARS) {
+      if (open && open.last !== position && open.page === b.page && open.section.join("\n") === b.section.join("\n") && open.body.length + text.length < MAX_CHARS) {
         open.body += `\n${text}`;
         open.last = position;
       } else passages.push({ first: position, last: position, section: b.section, page: b.page, line: b.line, body: text });

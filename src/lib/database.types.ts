@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "block": {
+            "ai_use": {
+                  Row: {
+                    "client": string,"cost_micros": number,"created_at": string,"id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client": string,"cost_micros": number,"created_at"?: string,"id"?: never
+                  }
+                  Update: {
+                    "client"?: string,"cost_micros"?: number,"created_at"?: string,"id"?: never
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"block": {
                   Row: {
                     "document_id": string,"id": number,"kind": string,"line": number | null,"page": number | null,"position": number,"section": (string)[],"text": string
                   }
@@ -129,11 +143,19 @@ isOneToOne: false
 "allow_use":
 { Args: { "p_client": string,"p_limit": number }; Returns: boolean
                            },
+"begin_ai_use":
+{ Args: { "p_client": string,"p_client_limit": number,"p_day_limit": number,"p_month_cap": number,"p_reserve": number }; Returns: {
+              "id": number,"refused": string
+            }[]
+                           },
 "clear_old_demos":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "delete_document":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"finish_ai_use":
+{ Args: { "p_cost": number,"p_id": number }; Returns: undefined
                            },
 "retry_document":
 { Args: { "p_id": string }; Returns: boolean

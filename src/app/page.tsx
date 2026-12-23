@@ -17,7 +17,7 @@ export default async function Home() {
       <div className="lg:sticky lg:top-12 lg:self-start">
         <p className="font-semibold text-spine">Harrow & Pike Roofing</p>
         <h1 className="mt-1 text-4xl leading-[1.05] font-bold sm:text-5xl">Staff documents</h1>
-        <p className="mt-4">Policies and manuals in one place. Search them all, then see the page and section each answer came from.</p>
+        <p className="mt-4">Policies and manuals in one place. Ask a question and get an answer with the page and section it came from.</p>
         <Upload />
         <MyDocuments documents={mine} />
       </div>

@@ -7,6 +7,9 @@ export const formatDay = (day: string) => new Intl.DateTimeFormat("en-US", { dat
 
 export const pages = (count: number) => `${count} ${count === 1 ? "page" : "pages"}`;
 
+/** Opens a document with these blocks marked. Use a plain link: the browser must load the page to scroll to them. */
+export const passageLink = (documentId: string, from: number, to: number) => `/documents/${documentId}?from=${from}&to=${to}#b${from}`;
+
 /** Where a block came from, such as "Page 2, Weather limits, Wind". */
 export function sourceOf(block: Pick<Block, "section" | "page" | "line">, title: string) {
   const place = block.page ? `Page ${block.page}` : block.line ? `Line ${block.line}` : null;

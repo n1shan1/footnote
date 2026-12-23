@@ -42,3 +42,18 @@ export const questions: { ask: string; slug: string; text: string }[] = [
   { ask: "Who pays a speeding ticket?", slug: "vehicles", text: "Drivers pay their own speeding" },
   { ask: "When can a new hire go up without their mentor there?", slug: "training", text: "only when your mentor is on the same site" },
 ];
+
+// 10 questions the documents don't answer, written before the answers were built.
+// Most are close to something the documents do mention.
+export const unanswerable = [
+  "What dental insurance do we get?",
+  "How much does a full roof replacement cost?",
+  "What is the office manager's name?",
+  "Can customers pay in monthly installments?",
+  "What is the wifi password at the office?",
+  "What is the starting hourly wage for a technician?",
+  "Can I bring my dog to a job site?",
+  "What brand of shingles do we install?",
+  "How long does the manufacturer's shingle warranty last?",
+  "Do we test staff for drugs?",
+];

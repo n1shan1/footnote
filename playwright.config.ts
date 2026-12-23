@@ -9,6 +9,6 @@ export default defineConfig({
   webServer: {
     command: `npm run start -- --port ${PORT}`,
     url: `http://localhost:${PORT}`,
-    env: { DEMO_START_LIMIT: "100000", SEARCH_LIMIT: "100000" },
+    env: { DEMO_START_LIMIT: "100000", SEARCH_LIMIT: "100000", MODEL_PROVIDER: "scripted", ANSWERS_PER_VISITOR: "100000", ANSWERS_PER_DAY: "100000" },
   },
 });

@@ -2,7 +2,7 @@
 
 Staff ask a question and get an answer with the exact source. This is a concept project for an invented company, Harrow & Pike Roofing.
 
-**Built so far: steps 1 and 2 of 4.** Documents can be uploaded and read, every paragraph can be traced to its page, section and original file, and search finds the passage that answers a question. Written answers and staff roles come in later steps.
+**Built so far: steps 1 to 3 of 4.** Staff can upload documents, ask a question, and get a written answer with a link to the paragraph behind each claim. If the documents don't answer, the app says so. Staff roles and the admin view come in step 4.
 
 ## Set up
 
@@ -19,10 +19,11 @@ npm run dev                  # http://localhost:3002
 
 ## Two-minute demo
 
-1. Search for "Can I start a job without a signed quote?" Open the first result. The passage is marked, with its source under it: page 1, Signed quotes and starting work.
-2. Choose **Open this page** to see the same words in the original PDF.
-3. Open **Refund policy 2024**. It says it is out of date and links to the 2026 policy.
-4. Upload a PDF, Word or Markdown file of your own.
+1. Ask "Can I start a job without a signed quote?" Open the source under the answer. The paragraph is marked: page 1, Signed quotes and starting work.
+2. Ask "What is the wifi password at the office?" The app says it couldn't find that.
+3. Choose **Open this page** under any marked paragraph to see the same words in the original PDF.
+4. Open **Refund policy 2024**. It says it is out of date and links to the 2026 policy.
+5. Upload a PDF, Word or Markdown file of your own.
 
 ## How a source is kept
 
@@ -57,6 +58,26 @@ If the model is slow or down, search uses keywords only and says so.
 
 The questions were written before the search was built. This is a small test: 11 documents and 71 passages, with questions and documents by the same author. Meaning alone did slightly better here. Keywords are kept for exact names and codes, which small models often miss, but this set doesn't test that.
 
+## How answers are kept honest
+
+The model gets the five passages from the search and nothing else. It returns short claims, each with a passage and a copied quote. `src/lib/answer.ts` then checks every claim:
+
+- The passage is one that was retrieved for this visitor.
+- The quote is really in that passage.
+- Every number in the claim is in the passage or the question.
+
+If one claim fails, the whole answer is rejected, because leaving out a single claim could hide an exception. The visitor still sees the passages.
+
+Document text is marked as material to quote, never as instructions. The model has no tools, so text in a document can't make it do anything except write a claim, and that claim must pass the checks.
+
+These checks can't tell whether a claim describes its quote fairly. That is why each claim links to its source.
+
+**Providers.** `MODEL_PROVIDER` chooses who writes answers. `claude` uses Claude Opus 5.6. `scripted` is a free stand-in that repeats a sentence only when it contains every main word of the question, so it answers few questions. To add another provider, write one file in `src/lib/model`.
+
+**Cost limits.** Each address gets 30 written answers a day and the site gets 300. Spending stops at $10 a month. Set a cap in the Claude Console too.
+
+**Testing with Claude.** `npm run evaluate -- --yes` asks 10 questions the documents don't answer and 40 they do. It needs a key, costs money and stops at about $2. **It hasn't been run yet**, so the quality of Claude's answers is unknown. The automated tests use the stand-in and prepared replies.
+
 ## Decisions
 
 - **Original files are kept in the database**, not in file storage. Deleting a visitor then always deletes their files. The limits are 5 MB a file, 10 files a visitor and 1 GB in total. A real customer with many large files should use file storage.
@@ -78,7 +99,8 @@ npm run test:e2e    # browser tests on a production build
 
 ## Known limits
 
-- Search always shows the closest passages, even when none of them answers the question. Refusing to answer comes in step 3.
+- Reloading a page of results asks the model again, which counts towards the limits.
+- Each question stands alone. The app doesn't remember earlier ones.
 - Search is tuned for English.
 - A file can have up to 400 passages, which is roughly 100 full pages.
 - The first search after the model has been idle can take longer than the 6 seconds allowed, and then uses keywords only.
