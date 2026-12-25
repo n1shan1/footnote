@@ -4,7 +4,7 @@
 
 I built this for companies whose staff search scattered PDFs and policies. Ask a question and get an answer that shows exactly where it came from.
 
-Live demo: TODO | [60-second video](demo.webm) | Source code: TODO
+Live demo: not live yet | [60-second video](demo.webm) | Source code: private
 
 ![An answer to "Can I start a job without a signed quote?", with its source and the closest passages](images/desktop-answer.png)
 
@@ -43,7 +43,7 @@ The refund policy has a 2024 version and a 2026 one that replaced it. I first ra
 | Right passage in the top five | 39 of 40 questions | My own questions on invented documents, Dec 23, 2026 |
 | Staff reaching a manager document | 0 of 9 database routes | Automated test, Dec 23, 2026 |
 | Accessibility problems found | 0 on 12 page views | axe-core scan at 360 and 1440 px, Dec 23, 2026 |
-| Claude's answers | TODO | Run `npm run evaluate` |
+| Claude's answers | Not tested yet | `npm run evaluate` will test them |
 
 The recording uses a stand-in that quotes matching sentences. No AI model wrote those answers.
 
@@ -59,4 +59,4 @@ Next.js, TypeScript, Supabase, Claude (not yet tested), Vitest and Playwright
 
 ## Need something similar?
 
-LinkedIn: TODO | GitHub: TODO | Portfolio: TODO | Email: TODO
+[LinkedIn](https://www.linkedin.com/in/nishantdev/) | [GitHub](https://github.com/n1shan1) | [Portfolio and email](https://www.nishantdev.online/#contact)

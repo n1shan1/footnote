@@ -142,14 +142,14 @@ You need a Supabase project, a host that runs Next.js on Node (for example Verce
 ```bash
 npm test            # extraction, tracing, search accuracy and database rules (needs the database and samples)
 npm run test:e2e    # browser tests on a production build
-npm run assets      # screenshots and a recording for the portfolio, in docs/ (start the app with DEMO_START_LIMIT=100 ANSWERS_PER_VISITOR=300 first)
+npm run assets      # screenshots and a recording for the portfolio, in docs/ (first start the built app with DEMO_START_LIMIT, SEARCH_LIMIT, ANSWERS_PER_VISITOR and ANSWERS_PER_DAY all set to 100000)
 ```
 
 `tests/tracing.test.ts` is the check for step 1. It compares every sample with the text it was made from, and each PDF page number with the number printed on that page.
 
 `npm run samples:build` makes the sample files again from `samples/source`.
 
-**Portfolio files** are in `docs/`: a [case study](docs/case-study.md), a diagram, screenshots and a 62-second recording. Links marked TODO in the case study need the live address.
+**Portfolio files** are in `docs/`: a [case study](docs/case-study.md), a diagram, screenshots and a recording of about a minute. The case study says "not live yet" until the app has a live address.
 
 ## Known limits
 
