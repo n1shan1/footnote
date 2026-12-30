@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "ai_use": {
+            "account": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"samples": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"samples"?: boolean
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"samples"?: boolean
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ai_use": {
                   Row: {
                     "client": string,"cost_micros": number,"created_at": string,"id": number
                   }
@@ -59,17 +73,23 @@ isOneToOne: false
                   ]
                 },"document": {
                   Row: {
-                    "audience": string,"created_at": string,"effective_on": string | null,"empty_pages": (number)[],"error": string | null,"filename": string,"id": string,"kind": string,"owner_id": string | null,"page_count": number | null,"replaced_by": string | null,"sha256": string,"size": number,"slug": string | null,"started_at": string,"status": string,"title": string,"topic": string | null
+                    "account_id": string | null,"audience": string,"created_at": string,"effective_on": string | null,"empty_pages": (number)[],"error": string | null,"filename": string,"id": string,"kind": string,"page_count": number | null,"replaced_by": string | null,"sha256": string,"size": number,"slug": string | null,"started_at": string,"status": string,"title": string,"topic": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "audience"?: string,"created_at"?: string,"effective_on"?: string | null,"empty_pages"?: (number)[],"error"?: string | null,"filename": string,"id"?: string,"kind": string,"owner_id"?: string | null,"page_count"?: number | null,"replaced_by"?: string | null,"sha256": string,"size": number,"slug"?: string | null,"started_at"?: string,"status"?: string,"title": string,"topic"?: string | null
+                    "account_id"?: string | null,"audience"?: string,"created_at"?: string,"effective_on"?: string | null,"empty_pages"?: (number)[],"error"?: string | null,"filename": string,"id"?: string,"kind": string,"page_count"?: number | null,"replaced_by"?: string | null,"sha256": string,"size": number,"slug"?: string | null,"started_at"?: string,"status"?: string,"title": string,"topic"?: string | null
                   }
                   Update: {
-                    "audience"?: string,"created_at"?: string,"effective_on"?: string | null,"empty_pages"?: (number)[],"error"?: string | null,"filename"?: string,"id"?: string,"kind"?: string,"owner_id"?: string | null,"page_count"?: number | null,"replaced_by"?: string | null,"sha256"?: string,"size"?: number,"slug"?: string | null,"started_at"?: string,"status"?: string,"title"?: string,"topic"?: string | null
+                    "account_id"?: string | null,"audience"?: string,"created_at"?: string,"effective_on"?: string | null,"empty_pages"?: (number)[],"error"?: string | null,"filename"?: string,"id"?: string,"kind"?: string,"page_count"?: number | null,"replaced_by"?: string | null,"sha256"?: string,"size"?: number,"slug"?: string | null,"started_at"?: string,"status"?: string,"title"?: string,"topic"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "document_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "document_replaced_by_fkey"
       columns: ["replaced_by"]
 isOneToOne: false
@@ -97,19 +117,45 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"member": {
+                },"invite": {
                   Row: {
-                    "role": string,"user_id": string
+                    "account_id": string,"expires_at": string,"hash": string,"id": string,"role": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "role": string,"user_id": string
+                    "account_id": string,"expires_at"?: string,"hash": string,"id"?: string,"role": string
                   }
                   Update: {
-                    "role"?: string,"user_id"?: string
+                    "account_id"?: string,"expires_at"?: string,"hash"?: string,"id"?: string,"role"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "invite_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"member": {
+                  Row: {
+                    "account_id": string,"role": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"role": string,"user_id": string
+                  }
+                  Update: {
+                    "account_id"?: string,"role"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"passage": {
                   Row: {
@@ -151,6 +197,40 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"plan": {
+                  Row: {
+                    "documents": number,"id": string,"people": number,"questions": number,"rank": number,"razorpay_plan": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "documents": number,"id": string,"people": number,"questions": number,"rank": number,"razorpay_plan"?: string | null
+                  }
+                  Update: {
+                    "documents"?: number,"id"?: string,"people"?: number,"questions"?: number,"rank"?: number,"razorpay_plan"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"question": {
+                  Row: {
+                    "account_id": string,"asked_at": string,"counted": boolean,"hash": string,"id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"asked_at"?: string,"counted": boolean,"hash": string,"id"?: never
+                  }
+                  Update: {
+                    "account_id"?: string,"asked_at"?: string,"counted"?: boolean,"hash"?: string,"id"?: never
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "question_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"recent_use": {
                   Row: {
                     "client": string,"created_at": string
@@ -165,19 +245,51 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"unanswered": {
+                },"subscription": {
                   Row: {
-                    "asked_at": string,"id": number,"owner_id": string,"question": string,"times": number
+                    "account_id": string,"created_at": string,"ends": boolean,"id": string,"paid_until": string | null,"plan": string,"status": string,"synced_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "asked_at"?: string,"id"?: never,"owner_id": string,"question": string,"times"?: number
+                    "account_id": string,"created_at"?: string,"ends"?: boolean,"id": string,"paid_until"?: string | null,"plan": string,"status"?: string,"synced_at"?: string
                   }
                   Update: {
-                    "asked_at"?: string,"id"?: never,"owner_id"?: string,"question"?: string,"times"?: number
+                    "account_id"?: string,"created_at"?: string,"ends"?: boolean,"id"?: string,"paid_until"?: string | null,"plan"?: string,"status"?: string,"synced_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "subscription_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "subscription_plan_fkey"
+      columns: ["plan"]
+isOneToOne: false
+      referencedRelation: "plan"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"unanswered": {
+                  Row: {
+                    "account_id": string,"asked_at": string,"id": number,"question": string,"times": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"asked_at"?: string,"id"?: never,"question": string,"times"?: number
+                  }
+                  Update: {
+                    "account_id"?: string,"asked_at"?: string,"id"?: never,"question"?: string,"times"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "unanswered_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    }
                   ]
                 }
           }
@@ -185,7 +297,13 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "add_document":
+            "accept_invite":
+{ Args: { "p_token": string }; Returns: undefined
+                           },
+"account_plan":
+{ Args: { "p_account": string }; Returns: string
+                           },
+"add_document":
 { Args: { "p_audience"?: string,"p_bytes": string,"p_filename": string,"p_kind": string,"p_sha256": string }; Returns: string
                            },
 "allow_use":
@@ -196,11 +314,11 @@ isOneToOne: false
               "id": number,"refused": string
             }[]
                            },
-"choose_demo_role":
-{ Args: { "p_role": string }; Returns: undefined
+"cancel_invite":
+{ Args: { "p_id": string }; Returns: undefined
                            },
-"clear_old_demos":
-{ Args: Record<PropertyKey, never>; Returns: undefined
+"create_invite":
+{ Args: { "p_role": string }; Returns: string
                            },
 "delete_document":
 { Args: { "p_id": string }; Returns: undefined
@@ -211,16 +329,48 @@ isOneToOne: false
 "finish_ai_use":
 { Args: { "p_cost": number,"p_id": number }; Returns: undefined
                            },
+"invite_hash":
+{ Args: { "p_token": string }; Returns: string
+                           },
 "log_unanswered":
 { Args: { "p_question": string }; Returns: undefined
                            },
+"month_start":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"my_account":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"my_invites":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "expires_at": string,"id": string,"role": string
+            }[]
+                           },
 "my_role":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"my_team":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "email": string,"is_me": boolean,"role": string,"user_id": string
+            }[]
+                           },
+"my_workspace":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "account_id": string,"document_limit": number,"documents": number,"email": string,"name": string,"people": number,"people_limit": number,"plan": string,"question_limit": number,"questions": number,"renewal_due": boolean,"role": string,"samples": boolean
+            }[]
                            },
 "passages_without":
 { Args: { "p_limit"?: number,"p_model": string }; Returns: {
               "body": string,"id": number,"section": (string)[],"title": string
             }[]
+                           },
+"read_invite":
+{ Args: { "p_token": string }; Returns: {
+              "name": string,"role": string
+            }[]
+                           },
+"remove_member":
+{ Args: { "p_user": string }; Returns: undefined
                            },
 "retry_document":
 { Args: { "p_id": string }; Returns: boolean
@@ -228,10 +378,31 @@ isOneToOne: false
 "save_extraction":
 { Args: { "p": Json,"p_document": string }; Returns: undefined
                            },
+"save_subscription":
+{ Args: { "p_account": string,"p_current_end": string,"p_id": string,"p_plan": string,"p_status": string }; Returns: undefined
+                           },
 "search_passages":
 { Args: { "p_embedding"?: string,"p_limit"?: number,"p_model"?: string,"p_query": string }; Returns: {
               "body": string,"document_id": string,"first_block": number,"kind": string,"last_block": number,"line": number,"out_of_date": boolean,"page": number,"passage_id": number,"section": (string)[],"similarity": number,"title": string
             }[]
+                           },
+"sees_samples":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"show_samples":
+{ Args: { "p_show": boolean }; Returns: undefined
+                           },
+"start_account":
+{ Args: { "p_name": string }; Returns: undefined
+                           },
+"start_question":
+{ Args: { "p_question": string }; Returns: number
+                           },
+"tidy":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"uncount_question":
+{ Args: { "p_id": number }; Returns: undefined
                            }
           }
           Enums: {

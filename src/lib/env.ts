@@ -11,3 +11,6 @@ export function limit(name: string, fallback: number): number {
   if (!Number.isFinite(value) || value < 0) throw new Error(`${name} must be a number, 0 or more.`);
   return value;
 }
+
+/** True once Supabase can send emails to anyone. Until then nobody confirms an address, and a forgotten password can't be reset by link. */
+export const emailsWork = () => process.env.EMAIL_LINKS === "on";

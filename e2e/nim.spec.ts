@@ -31,7 +31,7 @@ for (const [question, message] of [
 
 test("explains a failed upload, and reads the next one", async ({ library: page }) => {
   const upload = (name: string, body: string) => page.getByLabel("Files to upload").setInputFiles({ name, mimeType: "text/plain", buffer: Buffer.from(body) });
-  const mine = page.getByRole("region", { name: "Your uploads" });
+  const mine = page.getByRole("region", { name: "Your documents" });
   await upload("busy.md", "# Notes\n\nOpen in the rush hour.\n");
   await expect(mine).toContainText("The AI service has too many requests right now. Wait a minute, then try again.");
   await expect(mine.getByRole("button", { name: "Try again" })).toBeVisible();

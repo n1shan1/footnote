@@ -1,38 +1,55 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MyDocuments } from "@/components/my-documents";
+import { SamplesSwitch } from "@/components/samples-switch";
 import { SearchForm } from "@/components/search-form";
 import { Upload } from "@/components/upload";
+import { Usage } from "@/components/usage";
 import { readByNvidia } from "@/lib/data-use";
-import { myRole } from "@/lib/session";
+import { requireCompany } from "@/lib/session";
 import { listDocuments, type DocumentSummary } from "@/lib/store";
 import { formatDay, KIND_NAMES, pages } from "@/lib/words";
 
-export const metadata: Metadata = { title: "All documents", robots: { index: false } };
+export const metadata: Metadata = { title: "Documents", robots: { index: false } };
 
 const TABS = ["#f2b84b", "#9ccbb3", "#eb9c88", "#a9bee3"];
 
-export default async function Home() {
-  const [all, role] = await Promise.all([listDocuments(), myRole()]);
+export default async function Library() {
+  const me = await requireCompany("/library");
+  const all = await listDocuments();
   const mine = all.filter((d) => d.mine);
-  const company = all.filter((d) => !d.mine && d.status === "ready");
-  const topics = [...new Set(company.map((d) => d.topic))];
+  const samples = all.filter((d) => !d.mine && d.status === "ready");
+  const topics = [...new Set(samples.map((d) => d.topic))];
   return (
     <main className="mx-auto grid w-full max-w-6xl flex-1 gap-10 px-4 py-7 sm:px-6 sm:py-9 lg:grid-cols-[22rem_1fr] lg:gap-14">
       <div className="lg:sticky lg:top-12 lg:self-start">
-        <h1 className="text-4xl leading-[1.05] font-bold sm:text-5xl">Staff documents</h1>
-        <p className="mt-4">Policies and manuals in one place. Ask a question and get an answer with the page and section it came from.</p>
-        <Upload manager={role === "manager"} toNvidia={readByNvidia()} />
-        <MyDocuments documents={mine} />
+        <h1 className="text-4xl leading-[1.05] font-bold sm:text-5xl">Documents</h1>
+        <p className="mt-4">Ask a question and get an answer with the page and section it came from.</p>
+        {me.manager && <Upload full={me.documents.used >= me.documents.limit} toNvidia={readByNvidia()} />}
+        <div className="mt-7 space-y-3">
+          {me.manager && <Usage label="Documents" {...me.documents} />}
+          <Usage label="Questions this month" {...me.questions} />
+          {me.manager && me.plan !== "business" && <Link href="/account" className="link inline-flex min-h-11 items-center">Get a bigger plan</Link>}
+        </div>
       </div>
-      <section aria-labelledby="company">
-        <div className="sm:mr-28"><SearchForm /></div>
-        <h2 id="company" className="mt-9 text-xl font-bold">Company documents</h2>
-        {!company.length && <p className="page mt-3 p-6">No company documents are loaded. Run <code>npm run samples:load</code> to add them.</p>}
-        <ul className="page mt-3 mr-0 divide-y divide-rule sm:mr-28">
-          {company.map((d) => <Row key={d.id} document={d} color={TABS[topics.indexOf(d.topic) % TABS.length]} />)}
-        </ul>
-      </section>
+      <div>
+        <div className="sm:mr-28"><SearchForm example={me.samples} /></div>
+        <MyDocuments documents={mine} manager={me.manager} />
+        {me.samples && (
+          <section aria-labelledby="samples" className="mt-9">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 sm:mr-28">
+              <h2 id="samples" className="text-xl font-bold">Sample documents</h2>
+              {me.manager && <SamplesSwitch shown />}
+            </div>
+            <p className="text-muted sm:mr-28">From an invented roofing company, so you can try a question. They hide by themselves once your own first document is ready.</p>
+            {!samples.length && <p className="page mt-3 p-6">No sample documents are loaded. Run <code>npm run samples:load</code> to add them.</p>}
+            <ul className="page mt-3 mr-0 divide-y divide-rule sm:mr-28">
+              {samples.map((d) => <Row key={d.id} document={d} color={TABS[topics.indexOf(d.topic) % TABS.length]} />)}
+            </ul>
+          </section>
+        )}
+        {!me.samples && me.manager && <div className="mt-6"><SamplesSwitch shown={false} /></div>}
+      </div>
     </main>
   );
 }

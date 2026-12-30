@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { DismissQuestion } from "@/components/dismiss-question";
-import { myRole } from "@/lib/session";
+import { requireCompany } from "@/lib/session";
 import { listDocuments, listUnanswered } from "@/lib/store";
 import { formatTime } from "@/lib/words";
 
-export const metadata: Metadata = { title: "Admin", robots: { index: false } };
+export const metadata: Metadata = { title: "Unanswered", robots: { index: false } };
 
 export default async function AdminPage() {
-  if ((await myRole()) !== "manager") {
+  const me = await requireCompany("/admin");
+  if (!me.manager) {
     return (
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-6">
         <h1 className="text-3xl font-bold">This page is for managers</h1>
-        <p className="mt-3">To try it in this demo, choose &ldquo;Switch to manager&rdquo; at the top.</p>
+        <p className="mt-3">A manager at {me.name} can open it.</p>
       </main>
     );
   }
@@ -19,7 +20,7 @@ export default async function AdminPage() {
   const failed = documents.filter((d) => d.status === "failed" || d.status === "stalled");
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
-      <h1 className="text-4xl font-bold">Admin</h1>
+      <h1 className="text-4xl font-bold">What needs your attention</h1>
       <section aria-labelledby="questions" className="mt-8">
         <h2 id="questions" className="text-xl font-bold">Questions without an answer</h2>
         <p className="mt-1 text-muted">The documents didn&rsquo;t cover these. They show what to write next.</p>
@@ -35,7 +36,7 @@ export default async function AdminPage() {
               </li>
             ))}
           </ul>
-        ) : <p className="page mt-3 p-5 sm:px-6">None yet. Ask something the documents don&rsquo;t cover, such as &ldquo;Do we test staff for drugs?&rdquo;</p>}
+        ) : <p className="page mt-3 p-5 sm:px-6">None yet. When someone asks something the documents don&rsquo;t cover, it shows up here.</p>}
       </section>
       <section aria-labelledby="files" className="mt-10">
         <h2 id="files" className="text-xl font-bold">Files that couldn&rsquo;t be read</h2>
@@ -46,7 +47,7 @@ export default async function AdminPage() {
               <li key={d.id} className="px-4 py-3 sm:px-6">
                 <p className="text-lg font-semibold break-words">{d.filename}</p>
                 <p className="break-words text-alarm">{d.error ?? "Reading this file stopped part way."}</p>
-                <p className="flex flex-wrap items-center gap-x-5 text-sm text-muted"><a href={`/documents/${d.id}/file`} className="link inline-flex min-h-11 items-center">Open the file</a>{d.mine ? "Your upload. Try again or delete it from the documents page." : "Company document"}</p>
+                <p className="flex flex-wrap items-center gap-x-5 text-sm text-muted"><a href={`/documents/${d.id}/file`} className="link inline-flex min-h-11 items-center">Open the file</a>{d.mine ? "Try again or delete it from the documents page." : "Sample document"}</p>
               </li>
             ))}
           </ul>

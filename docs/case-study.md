@@ -53,7 +53,7 @@ The recording uses a stand-in that quotes matching sentences. No AI model wrote 
 
 ## What a client version would add
 
-- Sign-in with the company's own accounts
+- Sign-in with the company's own accounts, such as Google or Microsoft
 - Text recognition for scanned files
 - A connection to the place where documents already live
 

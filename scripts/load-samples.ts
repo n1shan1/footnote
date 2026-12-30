@@ -7,9 +7,11 @@ import { toHex } from "../src/lib/bytes.ts";
 import { readDocument } from "../src/lib/read.ts";
 import { ExtractError } from "../src/lib/extract/types.ts";
 import { samples, scan } from "./samples.ts";
+import { wakeModel } from "./wake-model.ts";
 
 const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
 const ids = new Map<string, string>();
+await wakeModel();
 for (const sample of samples) {
   const bytes = readFileSync(sample.file);
   const result = await readDocument(sample.format, bytes, sample.title);

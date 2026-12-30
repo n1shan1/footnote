@@ -1,6 +1,5 @@
-import { createClient } from "@supabase/supabase-js";
+import { admin } from "@/lib/admin";
 import { embed, embedModel } from "@/lib/embed";
-import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +7,7 @@ const KEEP_MS = 30_000; // A flood of checks can't become a flood of work.
 let last: { at: number; result: Promise<{ documents: boolean; meaning: boolean }> } | undefined;
 
 async function check() {
-  const db = createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY"), { auth: { persistSession: false } });
+  const db = admin(); // Signed-out visitors can't read anything.
   const [documents, indexed, answers] = await Promise.all([
     db.from("passage").select("id").limit(1).abortSignal(AbortSignal.timeout(8000)).then(({ data }) => !!data?.length),
     db.from("passage_meaning").select("model").eq("model", embedModel()).limit(1).abortSignal(AbortSignal.timeout(8000)).then(({ data }) => !!data?.length),

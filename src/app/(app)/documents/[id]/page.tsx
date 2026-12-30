@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
 import type { Block } from "@/lib/extract/types.ts";
+import { requireCompany } from "@/lib/session";
 import { getDocument } from "@/lib/store";
 import { formatDay, KIND_NAMES, pages, sourceOf } from "@/lib/words";
 
@@ -10,14 +11,18 @@ type Placed = Block & { position: number };
 const load = cache(getDocument);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: (await load((await params).id)).title };
+  const { id } = await params;
+  await requireCompany(`/documents/${id}`);
+  return { title: (await load(id)).title };
 }
 
 // There is no loading.tsx here. It would arrive before the text, and the browser would have nothing to scroll to.
 export default async function DocumentPage({ params, searchParams }: Props) {
   const { from, to } = await searchParams; // The blocks of a passage opened from search.
   const cited = (b: Placed) => b.position >= Number(from) && b.position <= Number(to);
-  const d = await load((await params).id);
+  const { id } = await params;
+  await requireCompany(`/documents/${id}${from && to ? `?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}` : ""}`);
+  const d = await load(id);
   const headings = d.blocks.filter((b) => b.kind === "heading" && b.section.length > 1);
   // One sheet for each page of the original. Files without pages get a single sheet.
   const sheets = Map.groupBy(d.blocks, (b) => b.page);

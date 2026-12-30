@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { newManager } from "../tests/people.ts";
+import { another, expect, test } from "./fixtures";
 
 const upload = (page: Page, ...files: { name: string; body: string }[]) =>
   page.getByLabel("Files to upload").setInputFiles(files.map((f) => ({ name: f.name, mimeType: "text/plain", buffer: Buffer.from(f.body) })));
@@ -36,7 +37,7 @@ test("warns about the outdated policy and links to its replacement", async ({ li
 
 test("uploads a PDF, a Word file and Markdown, then opens and deletes one", async ({ library: page, browser }) => {
   await page.getByLabel("Files to upload").setInputFiles(["tests/fixtures/from-chrome.pdf", "tests/fixtures/from-macos.docx"]);
-  const mine = page.getByRole("region", { name: "Your uploads" });
+  const mine = page.getByRole("region", { name: "Your documents" });
   await expect(mine.getByText("Ready. PDF, 2 pages")).toBeVisible({ timeout: 15_000 });
   await expect(mine.getByText("Ready. Word")).toBeVisible();
   await upload(page, { name: "yard.md", body: "# Yard rules\n\nLock the gate at 6 p.m.\n" });
@@ -44,19 +45,25 @@ test("uploads a PDF, a Word file and Markdown, then opens and deletes one", asyn
   await page.getByRole("link", { name: "Lock the gate at 6 p.m." }).click();
   await expect(source(page)).toContainText("Source: Line 3.");
 
-  // Nobody else can open it.
-  const stranger = await browser.newContext();
+  // Nobody else can open it: not another company, and not someone who is signed out.
   const address = page.url().split("#")[0];
+  const stranger = await another(browser, await newManager());
   expect((await stranger.request.get(`${address}/file`)).status()).toBe(404);
   const refused = await stranger.request.get(address);
   expect(refused.status()).toBe(404);
   const theirs = await refused.text();
-  expect(theirs).toContain("no document at this address");
+  expect(theirs).toContain("nothing at this address");
   expect(theirs).not.toMatch(/Yard rules|Lock the gate/);
   expect(await (await page.request.get(address)).text()).toContain("Lock the gate");
-  await stranger.close();
+  const visitor = await another(browser);
+  for (const path of [address, `${address}/file`]) {
+    const reply = await visitor.request.get(path);
+    expect(reply.url()).toContain("/sign-in?next=");
+    expect(await reply.text()).not.toMatch(/Yard rules|Lock the gate/);
+  }
 
   await page.getByRole("link", { name: "All documents" }).click();
+  await expect(page.getByRole("region", { name: "Sample documents" })).toHaveCount(0); // They hid when the first one was ready.
   await mine.getByRole("button", { name: "Delete yard.md" }).click();
   await mine.getByRole("button", { name: "Delete for good" }).click();
   await expect(mine.getByText("Yard rules")).toHaveCount(0);
@@ -79,28 +86,32 @@ test("explains files it can't take or can't read", async ({ library: page }) => 
   await expect(page.getByText("This file is over 4 MB. Upload a smaller one.")).toBeVisible();
 });
 
-test("shows a clear page for an address that doesn't exist", async ({ page }) => {
+test("shows a clear page for an address that doesn't exist", async ({ library: page }) => {
   for (const id of ["nope", "00000000-0000-4000-8000-000000000000"]) {
     await page.goto(`/documents/${id}`);
-    await expect(page.getByRole("heading", { name: "There’s no document at this address" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "There’s nothing at this address" })).toBeVisible();
   }
 });
 
 for (const width of [360, 768, 1440]) {
   test(`fits a ${width}px screen and works with a keyboard`, async ({ library: page }) => {
     await page.setViewportSize({ width, height: 800 });
+    await page.goto("/library"); // A fresh page, so the first Tab starts at the top.
     const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await fits();
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: "Harrow & Pike Roofing" })).toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: "Switch to manager" })).toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: "Upload a document" })).toBeFocused();
+    await expect(page.getByRole("link", { name: "Harrow Test Co" })).toBeFocused();
+    for (const next of [page.getByRole("link", { name: "Unanswered" }), page.getByRole("link", { name: "Plan and people" }), page.getByRole("button", { name: "Sign out" }),
+      page.getByRole("button", { name: "Upload a document" }), page.getByLabel("For managers only"), page.getByRole("link", { name: "Get a bigger plan" })]) {
+      await page.keyboard.press("Tab");
+      await expect(next).toBeFocused();
+    }
     await page.keyboard.press("Tab");
     await expect(page.getByLabel("Ask the documents")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Ask", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Hide the samples" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: /Handling complaints/ })).toBeFocused();
     await page.keyboard.press("Enter");

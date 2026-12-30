@@ -1,23 +1,37 @@
-import { createClient } from "@supabase/supabase-js";
-import { expect, test as base, type Page } from "@playwright/test";
+import { expect, test as base, type Browser, type Page } from "@playwright/test";
+import { newManager, pay, removePeople, type Person } from "../tests/people.ts";
 
-process.loadEnvFile(".env.local"); // Lets the tests remove what they upload.
-const admin = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
+process.loadEnvFile(".env.local"); // Lets the tests make companies, and remove them.
 
-/** The library. Fails on any browser error, and deletes the visitor's uploads afterwards. */
-export const test = base.extend<{ library: Page }>({
-  library: async ({ page }, run) => {
+export async function signIn(page: Page, person: Pick<Person, "email" | "password">) {
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill(person.email);
+  await page.getByLabel("Password").fill(person.password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/library");
+}
+/** Another person in a browser of their own. */
+export async function another(browser: Browser, person?: Person) {
+  const page = await (await browser.newContext()).newPage();
+  if (person) await signIn(page, person);
+  return page;
+}
+
+/** The library of a new company on the Starter plan, opened by its manager. Fails on any browser error, and deletes the company afterwards. */
+export const test = base.extend<{ manager: Person & { account: string }; library: Page }>({
+  manager: async ({}, run) => {
+    const manager = await newManager("Harrow Test Co");
+    await pay(manager.account, "starter");
+    await run(manager);
+    await removePeople();
+  },
+  library: async ({ page, manager }, run) => {
     const problems: string[] = [];
     // A refused upload is also logged by the browser. The tests that expect one check its message.
     page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/status of 4\d\d/.test(m.text())) problems.push(m.text()); });
     page.on("pageerror", (e) => problems.push(e.message));
-    await page.goto("/library");
+    await signIn(page, manager);
     await run(page);
-    const cookies = (await page.context().cookies()).filter((c) => c.name.includes("auth-token")).sort((a, b) => a.name.localeCompare(b.name));
-    if (cookies.length) {
-      const session = JSON.parse(Buffer.from(cookies.map((c) => c.value).join("").replace("base64-", ""), "base64url").toString());
-      await admin.auth.admin.deleteUser(session.user.id);
-    }
     expect(problems).toEqual([]);
   },
 });

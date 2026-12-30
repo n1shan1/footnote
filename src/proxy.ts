@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { userClient } from "./lib/session";
 
-// Refreshes the visitor's session, if they have one. The database decides what they can read.
+// Refreshes the session of someone who is signed in. The database decides what they can read.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   if (!request.cookies.getAll().some((c) => c.name.includes("auth-token"))) return response;
@@ -16,4 +16,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/library", "/search", "/admin", "/documents/:path*", "/api/:path*"] };
+export const config = { matcher: ["/library", "/search", "/admin", "/account", "/welcome", "/join/:path*", "/reset-password", "/documents/:path*", "/api/documents", "/api/unanswered"] };

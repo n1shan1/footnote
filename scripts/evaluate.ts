@@ -2,12 +2,12 @@
 // It uses EMBED_PROVIDER and MODEL_PROVIDER, like the app. Run: npm run evaluate -- --yes
 import "./explain.ts";
 import { setTimeout as wait } from "node:timers/promises";
-import { createClient } from "@supabase/supabase-js";
 import { answerInput, answerSchema, checkAnswer, INSTRUCTIONS, type Source } from "../src/lib/answer.ts";
 import { embed, embedModel } from "../src/lib/embed.ts";
 import { claudeProvider } from "../src/lib/model/claude.ts";
 import { nimProvider } from "../src/lib/model/nim.ts";
 import { ModelError } from "../src/lib/model/types.ts";
+import { join, newManager, removePeople } from "../tests/people.ts";
 import { questions, unanswerable } from "../tests/questions.ts";
 
 const MAX_DOLLARS = 2;
@@ -20,14 +20,15 @@ if (!process.argv.includes("--yes")) {
   console.log(name === "nim" ? "This sends 50 questions to NVIDIA and uses your key's allowance." : `This sends 50 questions to Claude and stops at about $${MAX_DOLLARS}.`, "To go ahead: npm run evaluate -- --yes");
   process.exit(1);
 }
-const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
+// Asks as staff at a new company, which still sees the sample documents. One of the answers is in a document for managers.
+const { db } = await join(await newManager("Evaluation"));
 const provider = { nim: nimProvider, claude: claudeProvider }[name]();
 const all = [...unanswerable.map((ask) => ({ ask, slug: "", text: null })), ...questions];
 const vectors = await embed(all.map((q) => q.ask), { as: "query" });
 const { data: documents } = await db.from("document").select("id, slug").throwOnError();
 const slugs = new Map(documents.map((d) => [d.id, d.slug]));
 const find = async (i: number, words = true, meaning = true) =>
-  (await db.rpc("search_passages", { p_query: words ? all[i].ask : "", p_embedding: meaning ? vectors[i] : undefined, p_model: embedModel() }).throwOnError()).data as Record<string, never>[];
+  (await db.rpc("search_passages", { p_query: words ? all[i].ask : "", p_embedding: meaning ? vectors[i] : undefined, p_model: embedModel() }).throwOnError()).data;
 
 console.log(`Search, with ${embedModel()}`);
 for (const [label, words, meaning] of [["words", true, false], ["meaning", false, true], ["both", true, true]] as const) {
@@ -63,6 +64,7 @@ for (let i = 0; i < all.length; i += AT_ONCE) {
     console.log(`${ask}\n   ${result}`);
   }));
 }
+await removePeople();
 times.sort((a, b) => a - b);
 const seconds = (share: number) => ((times[Math.ceil(times.length * share) - 1] ?? 0) / 1000).toFixed(1);
 console.log(count, `$${(spent / 1e6).toFixed(2)}`, `Half of the replies took up to ${seconds(0.5)} s, nine in ten up to ${seconds(0.9)} s.`);

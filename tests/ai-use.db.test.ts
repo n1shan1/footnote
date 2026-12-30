@@ -23,7 +23,7 @@ it("swaps the amount set aside for the real cost", async () => {
   await admin.rpc("finish_ai_use", { p_id: id, p_cost: 7 }).throwOnError();
   expect((await admin.from("ai_use").select("cost_micros").eq("id", id).single().throwOnError()).data.cost_micros).toBe(7);
 });
-it("is closed to visitors", async () => {
+it("is closed to everyone but the server", async () => {
   const visitor = client("SUPABASE_PUBLISHABLE_KEY");
   expect((await visitor.from("ai_use").select("*")).error?.code).toBe("42501");
   expect((await visitor.rpc("finish_ai_use", { p_id: 1, p_cost: 0 })).error?.code).toBe("42501");

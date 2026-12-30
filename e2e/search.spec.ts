@@ -1,4 +1,5 @@
-import { expect, test } from "./fixtures";
+import { join } from "../tests/people.ts";
+import { another, expect, test } from "./fixtures";
 import { unanswerable } from "../tests/questions";
 
 // These use the free stand-in. scripts/evaluate.ts asks the real model.
@@ -28,7 +29,8 @@ test("answers the demo question with a passage that opens in its document", asyn
   await expect(page.locator(".block:target .source")).toContainText("Source: Page 1, Signed quotes and starting work.");
 });
 
-test("says it couldn't find an answer to all 10 unanswerable questions", async ({ library: page }) => {
+test("says it couldn't find an answer to all 10 unanswerable questions", async ({ manager, browser }) => {
+  const page = await another(browser, await join(manager)); // One of the answers is in a document for managers.
   expect(unanswerable).toHaveLength(10);
   for (const question of unanswerable) {
     await page.goto(`/search?q=${encodeURIComponent(question)}`);

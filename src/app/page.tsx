@@ -5,9 +5,12 @@ import { PolicyOverlap, RoleComparison, UnansweredExample } from "@/components/l
 import { BinderScene } from "@/components/landing/binder-scene";
 import { Tilt } from "@/components/landing/tilt";
 import { Words } from "@/components/landing/words";
+import { PlanSheet } from "@/components/plan-sheet";
 import { contactUrl } from "@/lib/contact";
 import { dataUse } from "@/lib/data-use";
 import { providerName } from "@/lib/model";
+import { PLAN_KEYS, PLANS } from "@/lib/plans";
+import { billingReady, testMode } from "@/lib/razorpay";
 
 export const dynamic = "force-dynamic";
 
@@ -19,29 +22,6 @@ const STEPS = [
   ["Code checks it before you see it", "Every quote must be in the source and every number must match. If not, the answer is rejected."],
 ] as const;
 const TABS = ["#f2b84b", "#9ccbb3", "#eb9c88", "#a9bee3"];
-
-const COMPARISON = [
-  [
-    "Documents",
-    "12 made-up files for Harrow & Pike Roofing, loaded by script.",
-    "Your own handbooks, guides, and policies, managed by your team.",
-  ],
-  [
-    "Sign-in and roles",
-    "No sign-in. Visitors can switch between staff and manager to test both views.",
-    "Real staff accounts where only an administrator can set who is a manager.",
-  ],
-  [
-    "Large files",
-    "Files stay in the database, up to 4 MB each and roughly 100 pages.",
-    "Can move to dedicated file storage for bigger manuals and larger archives.",
-  ],
-  [
-    "Scanned pages",
-    "Pages without selectable text are skipped and listed as unreadable.",
-    "Text recognition can be added for scanned paper.",
-  ],
-] as const;
 
 const WRITER = {
   nim: "An open model, run with NVIDIA NIM, writes the answers.",
@@ -59,8 +39,16 @@ const QUESTIONS = [
     "In our own small test with one model, 37 of 40 answers cited the right passage, three questions got no answer, and nothing was made up for 10 questions the documents don’t cover. Other models can do better or worse. Code checks every quote and number against the source before you see an answer.",
   ],
   [
-    "Who can see files I upload in the demo?",
-    "No other visitor. Your first upload starts a private visitor session, and an hourly job deletes uploaded files after 24 hours. Don’t upload confidential files to the demo.",
+    "Who can see my documents?",
+    "Only the people you invite. You can keep a document for managers only. Your files stay until you delete them, and deleting your company deletes them all.",
+  ],
+  [
+    "How do I pay, and how do I stop?",
+    `Monthly, through Razorpay. You can cancel on the account page at any time, and you keep the plan until the end of the month you paid for.${billingReady() ? (testMode() ? " Payments are in test mode right now, so no money moves." : "") : " Paid plans aren’t on sale yet."}`,
+  ],
+  [
+    "What happens when I reach a limit?",
+    "You can still open and read every document. New questions wait until the 1st of the month, or until you move to a bigger plan. Asking the same thing again within 15 minutes doesn’t count twice, and neither does a question the app couldn’t handle.",
   ],
   [
     "What file types and sizes work?",
@@ -84,15 +72,18 @@ export default function Home() {
               <a href="#how" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:decoration-2">
                 How it works
               </a>
-              <a href="#your-version" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:decoration-2">
-                Your version
+              <a href="#plans" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:decoration-2">
+                Plans
               </a>
             </nav>
+            <Link href="/sign-in" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:decoration-2">
+              Sign in
+            </Link>
             <Link
-              href="/library"
+              href="/sign-up"
               className="inline-flex min-h-11 items-center justify-center rounded-[5px] bg-white px-3.5 py-2 text-center text-sm font-semibold text-spine-dark transition-colors hover:bg-board"
             >
-              Ask the sample documents
+              Start free
             </Link>
           </div>
         </div>
@@ -111,12 +102,12 @@ export default function Home() {
               Staff ask a question in plain words and get an answer with the exact paragraph it came from. If the documents don’t say, the app says so.
             </p>
             <div className="mt-6">
-              <Link href="/library" className="button">
-                Ask the sample documents
+              <Link href="/sign-up" className="button">
+                Start free
               </Link>
             </div>
             <p className="mt-3 max-w-[44ch] text-sm text-muted">
-              No sign-up. 12 made-up company documents are ready to ask, one of them for managers only.
+              {PLANS.free.documents} documents and {PLANS.free.questions} questions a month, no card needed. You can start with 12 made-up documents before you add your own.
               {providerName() === "scripted" && " This copy runs in test mode: it repeats matching sentences and doesn’t use AI."}
             </p>
           </div>
@@ -170,32 +161,18 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="your-version" className="scroll-mt-4 border-b border-rule bg-white py-14 sm:py-20">
+        <section id="plans" className="scroll-mt-4 py-14 sm:py-20">
           <div className={wrap}>
-            <h2 className={`${heading} text-ink`}>What changes in your version</h2>
-            <div
-              aria-hidden="true"
-              className="mt-8 hidden grid-cols-[12rem_1fr_1fr] gap-x-8 border-b-2 border-ink pb-2.5 font-semibold sm:grid"
-            >
-              <span />
-              <span className="text-muted">In this demo</span>
-              <span className="text-spine">In your version</span>
-            </div>
-            <dl className="mt-6 sm:mt-0">
-              {COMPARISON.map(([part, demo, yours]) => (
-                <div key={part} className="grid gap-x-8 gap-y-2 border-b border-rule py-4 sm:grid-cols-[12rem_1fr_1fr]">
-                  <dt className="font-bold text-ink">{part}</dt>
-                  <dd className="text-muted">
-                    <span className="font-semibold text-ink sm:sr-only">In this demo: </span>
-                    {demo}
-                  </dd>
-                  <dd className="border-l-2 border-spine pl-3 text-ink sm:border-l-0 sm:pl-0">
-                    <span className="font-semibold text-spine sm:sr-only">In your version: </span>
-                    {yours}
-                  </dd>
-                </div>
+            <h2 className={`${heading} text-ink`}>Start free. Pay when it earns its place.</h2>
+            <p className="mt-4 max-w-[56ch] text-lg text-ink">Every plan has the same features: sources for every answer, managers-only documents and the list of unanswered questions.</p>
+            {billingReady() && testMode() && <p className="mt-3 text-muted">Payments are in test mode right now, so no money moves.</p>}
+            <ul className="plan-sheets mt-8 grid gap-5 sm:grid-cols-3">
+              {PLAN_KEYS.map((key) => (
+                <PlanSheet key={key} plan={key}>
+                  <Link href="/sign-up" className={key === "free" ? "button w-full" : "button-secondary w-full"}>{key === "free" ? "Start free" : billingReady() ? "Start free, then upgrade" : "Start free for now"}</Link>
+                </PlanSheet>
               ))}
-            </dl>
+            </ul>
 
             <h2 className="mt-14 text-2xl font-bold text-ink">Questions</h2>
             <dl className="mt-6 grid gap-x-12 gap-y-6 sm:grid-cols-2">
@@ -212,10 +189,10 @@ export default function Home() {
         <section className="relative overflow-clip bg-board">
           <div aria-hidden="true" className="foot-tabs">{Array.from({ length: 12 }, (_, i) => <span key={i} style={{ background: TABS[i % 4], "--i": i } as CSSProperties} />)}</div>
           <div className={`${wrap} relative pt-20 pb-44 sm:pt-32 sm:pb-56`}>
-          <h2 className="words-on-scroll max-w-[13ch] text-[2.9rem] leading-none font-bold text-ink sm:text-8xl"><Words>Try asking the sample documents.</Words></h2>
+          <h2 className="words-on-scroll max-w-[13ch] text-[2.9rem] leading-none font-bold text-ink sm:text-8xl"><Words>Stop answering it twice.</Words></h2>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href="/library" className="button">
-              Ask the sample documents
+            <Link href="/sign-up" className="button">
+              Start free
             </Link>
             {contact && (
               <a href={contact} className="button-secondary">

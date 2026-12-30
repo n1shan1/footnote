@@ -1,5 +1,5 @@
 import { fromHex } from "@/lib/bytes";
-import { session } from "@/lib/session";
+import { session, whoIsHere } from "@/lib/session";
 
 const TYPES: Record<string, string> = {
   pdf: "application/pdf", md: "text/plain; charset=utf-8",
@@ -7,8 +7,9 @@ const TYPES: Record<string, string> = {
 };
 
 /** The original file. Row-level security decides who can open it. */
-export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (!(await whoIsHere())?.company) return Response.redirect(new URL(`/sign-in?next=${encodeURIComponent(`/documents/${id}`)}`, request.url));
   const { data } = /^[0-9a-f-]{36}$/.test(id)
     ? await (await session()).from("document").select("filename, kind, document_file(bytes)").eq("id", id).maybeSingle().throwOnError()
     : { data: null };
