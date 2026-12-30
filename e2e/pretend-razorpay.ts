@@ -38,8 +38,7 @@ export function pretendRazorpay(port: number) {
     if (!sub) return missing();
     if (action === "cancel") {
       if (["cancelled", "completed", "expired"].includes(sub.status)) return reply(400, { error: { description: "Subscription is not cancellable in cancelled status." } });
-      if (!body.cancel_at_cycle_end) sub.status = "cancelled";
-      else if (sub.status !== "active") return reply(400, { error: { description: "Subscription cannot be cancelled since no billing cycle is going on" } });
+      sub.status = "cancelled";
     }
     reply(200, sub);
   });

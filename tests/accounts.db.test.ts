@@ -61,9 +61,11 @@ describe("the plan", () => {
     const change = (more: object) => admin.from("subscription").update(more).eq("account_id", account).throwOnError();
     await change({ synced_at: days(-1) });
     expect((await me({ db })).renewal_due).toBe(true);
-    await change({ ends: true });
+    await change({ status: "cancelled" });
     expect(await plan()).toBe("free");
-    await change({ ends: false, paid_until: days(-4) });
+    await change({ paid_until: days(2) }); // Canceled, but the month is paid for.
+    expect(await plan()).toBe("starter");
+    await change({ status: "active", paid_until: days(-4) });
     expect(await plan()).toBe("free");
     const { data } = await admin.from("subscription").select("id").eq("account_id", account).single().throwOnError();
     // Razorpay may already name the end of the new month while the charge for it fails.

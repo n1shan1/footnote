@@ -83,11 +83,13 @@ test("a used-up month asks for a bigger plan, and paying for one opens it again"
   await page.goto("/search?q=ladder");
   await expect(page.getByRole("heading", { name: "Closest passages" })).toBeVisible();
 
-  // Canceling keeps what is paid for, and the smaller plan can't be bought a second time.
+  // Canceling ends it at Razorpay at once and keeps what is paid for. The same plan can't be bought a second time.
   await page.getByRole("link", { name: "Plan and people" }).click();
   await page.getByRole("button", { name: "Cancel the plan" }).click();
   await page.getByRole("button", { name: "Yes, cancel it" }).click();
   await expect(page.getByText(/You're on Starter until .+ It's canceled, so nothing more is charged\./)).toBeVisible();
+  const { data: [sub] } = await admin().from("subscription").select("id").eq("account_id", manager.account).throwOnError();
+  expect(((await (await fetch(`http://localhost:${RAZORPAY_PORT}/v1/subscriptions/${sub.id}`)).json()) as { status: string }).status).toBe("cancelled");
   await expect(page.getByRole("button", { name: "Choose Starter" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Choose Business" })).toBeVisible();
 });

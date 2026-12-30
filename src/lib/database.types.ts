@@ -247,14 +247,14 @@ isOneToOne: false
                   ]
                 },"subscription": {
                   Row: {
-                    "account_id": string,"created_at": string,"ends": boolean,"id": string,"paid_until": string | null,"plan": string,"status": string,"synced_at": string
+                    "account_id": string,"created_at": string,"id": string,"paid_until": string | null,"plan": string,"status": string,"synced_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_id": string,"created_at"?: string,"ends"?: boolean,"id": string,"paid_until"?: string | null,"plan": string,"status"?: string,"synced_at"?: string
+                    "account_id": string,"created_at"?: string,"id": string,"paid_until"?: string | null,"plan": string,"status"?: string,"synced_at"?: string
                   }
                   Update: {
-                    "account_id"?: string,"created_at"?: string,"ends"?: boolean,"id"?: string,"paid_until"?: string | null,"plan"?: string,"status"?: string,"synced_at"?: string
+                    "account_id"?: string,"created_at"?: string,"id"?: string,"paid_until"?: string | null,"plan"?: string,"status"?: string,"synced_at"?: string
                   }
                   Relationships: [
                     {

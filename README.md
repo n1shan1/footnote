@@ -134,7 +134,7 @@ The database enforces the limits, also when many requests arrive at once. The nu
 - A question counts when the app answers it or finds that the documents don't. It doesn't count if the AI service failed, or if the company asked the same thing in the last 15 minutes. The count starts again on the 1st, in Indian time. Only a hash of each question is stored for this.
 - Someone who moves to a smaller plan keeps all their documents, but can't add any until they are under the limit.
 
-**Payments** are monthly Razorpay subscriptions. The person pays in Razorpay's own window, so no card number reaches this app. The app checks Razorpay's signature, then asks Razorpay for the subscription's state and copies it. It does the same when Razorpay sends a message to `/api/razorpay`, when someone opens **Plan and people**, and when a paid month is over. So a message that is late, repeated or lost does no harm. A late renewal gets three days before the limits drop. A bigger plan starts at once and ends the smaller one without a refund. A canceled plan runs to the end of the paid month.
+**Payments** are monthly Razorpay subscriptions. The person pays in Razorpay's own window, so no card number reaches this app. The app checks Razorpay's signature, then asks Razorpay for the subscription's state and copies it. It does the same when Razorpay sends a message to `/api/razorpay`, when someone opens **Plan and people**, and when a paid month is over. So a message that is late, repeated or lost does no harm. A late renewal gets three days before the limits drop. A bigger plan starts at once and ends the smaller one without a refund. Canceling ends the subscription at Razorpay at once, so nothing more can be charged, and the app keeps the plan until the end of the paid month.
 
 ## Decisions
 
@@ -204,7 +204,7 @@ npm run assets      # screenshots and a recording for the portfolio, in docs/ (f
 - Reloading a page of results asks the model again. It counts as a new question only after 15 minutes.
 - A person belongs to one company. To join another, they need another email.
 - Without an email service, nobody confirms their email, and a forgotten password can't be reset by link.
-- Razorpay has only been tried through a pretend copy of it so far.
+- Razorpay was tried with real test keys on 30 December 2026: paying, a bigger plan, canceling and deleting the account. A renewal after a month and live payments haven't been tried.
 - Each question stands alone. The app doesn't remember earlier ones.
 - Search is tuned for English.
 - A file can have up to 400 passages, which is roughly 100 full pages.

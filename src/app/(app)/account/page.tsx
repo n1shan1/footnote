@@ -49,7 +49,7 @@ export default async function AccountPage() {
         <p className="mt-1">
           {plan === "free" || !subscription ? `You're on ${PLANS[plan].name}.`
             : subscription.status === "pending" ? `You're on ${PLANS[plan].name}. The last payment failed, and Razorpay is trying again. Check the email they sent you.`
-            : subscription.ends || subscription.status === "cancelled" ? `You're on ${PLANS[plan].name} until ${until}. It's canceled, so nothing more is charged.`
+            : subscription.status === "cancelled" ? `You're on ${PLANS[plan].name} until ${until}. It's canceled, so nothing more is charged.`
             : `You're on ${PLANS[plan].name}. The next payment is on ${until}.`}
           {plan === "free" && subscription?.status === "halted" && " Your paid plan stopped, because the payments failed. Choose it again to go on."}
         </p>
@@ -64,7 +64,7 @@ export default async function AccountPage() {
           ))}
         </ul>
         {plan !== "free" && isBigger("business", plan) && billingReady() && <p className="mt-3 text-sm text-muted">A bigger plan starts right away and replaces this one. The rest of the month you paid for isn&rsquo;t refunded.</p>}
-        {subscription && ["active", "pending"].includes(subscription.status) && !subscription.ends && <div className="mt-3"><CancelPlan until={subscription.status === "active" ? until : null} /></div>}
+        {subscription && ["active", "pending"].includes(subscription.status) && <div className="mt-3"><CancelPlan until={subscription.status === "active" ? until : null} /></div>}
       </section>
 
       <section aria-labelledby="people" className="mt-10">

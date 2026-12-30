@@ -37,7 +37,6 @@ create table subscription (
   plan text not null references plan,
   status text not null default 'created',
   paid_until timestamptz, -- The end of the last month that was paid.
-  ends boolean not null default false, -- Canceled, but runs until paid_until.
   created_at timestamptz not null default now(),
   synced_at timestamptz not null default now()
 );
@@ -82,7 +81,7 @@ create function account_plan(p_account uuid) returns text language sql stable se
 as $$
   select coalesce((
     select s.plan from public.subscription s join public.plan p on p.id = s.plan
-    where s.account_id = p_account and s.paid_until + case when s.status in ('active', 'pending') and not s.ends then interval '3 days' else interval '0' end > now()
+    where s.account_id = p_account and s.paid_until + case when s.status in ('active', 'pending') then interval '3 days' else interval '0' end > now()
     order by p.rank desc limit 1
   ), 'free')
 $$;

@@ -25,7 +25,7 @@ async function endOlder(account: string, newest: string) {
   for (const old of data) {
     if (!started || old.id === newest || old.created_at >= started || !["active", "pending", "authenticated", "halted"].includes(old.status)) continue;
     try {
-      await cancelSubscription(old.id, "now");
+      await cancelSubscription(old.id);
       await admin().from("subscription").update({ status: "cancelled" }).eq("id", old.id).throwOnError();
     } catch (error) {
       console.error(`Couldn't end the older subscription ${old.id}. The next sync tries again:`, error instanceof Error ? error.message : error);
@@ -43,7 +43,7 @@ export async function syncAccount(account: string) {
 
 /** The subscription that matters most to show: one that is paid for or being paid, or else none. */
 export async function currentSubscription(account: string) {
-  const { data } = await admin().from("subscription").select("id, plan, status, paid_until, ends").eq("account_id", account).in("status", ["active", "pending", "halted", "cancelled"])
+  const { data } = await admin().from("subscription").select("id, plan, status, paid_until").eq("account_id", account).in("status", ["active", "pending", "halted", "cancelled"])
     .order("created_at", { ascending: false }).throwOnError();
   const now = Date.now(), paid = (s: { paid_until: string | null }) => !!s.paid_until && Date.parse(s.paid_until) > now;
   return data.find((s) => s.status === "active" || s.status === "pending" || (s.status === "cancelled" && paid(s))) ?? data.find((s) => s.status === "halted") ?? null;

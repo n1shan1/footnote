@@ -47,8 +47,8 @@ export const fetchPlan = (id: string) => call<{ id: string; item: { amount: numb
 export const createSubscription = (planId: string, notes: { account_id: string; plan: string }) =>
   call<Subscription>("POST", "/subscriptions", { plan_id: planId, total_count: 120, customer_notify: true, expire_by: Math.floor(Date.now() / 1000) + 86_400, notes });
 export const fetchSubscription = (id: string, timeoutMs?: number) => call<Subscription>("GET", `/subscriptions/${encodeURIComponent(id)}`, undefined, timeoutMs);
-export const cancelSubscription = (id: string, when: "now" | "month end") =>
-  call<Subscription>("POST", `/subscriptions/${encodeURIComponent(id)}/cancel`, { cancel_at_cycle_end: when === "month end" });
+/** Ends it at once, without a refund. Razorpay can also wait for the end of the month, but its record then doesn't show that a cancellation is planned. */
+export const cancelSubscription = (id: string) => call<Subscription>("POST", `/subscriptions/${encodeURIComponent(id)}/cancel`, { cancel_at_cycle_end: false });
 
 function signed(text: string, signature: string, secret: string | undefined): boolean {
   if (!secret) return false;

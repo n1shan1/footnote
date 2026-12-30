@@ -89,7 +89,7 @@ describe("a message from Razorpay", () => {
 
 describe("trouble at Razorpay", () => {
   it("is named without the key, and a missing subscription can be told apart", async () => {
-    const error = await cancelSubscription("sub_none", "now").catch((e) => e);
+    const error = await cancelSubscription("sub_none").catch((e) => e);
     expect(error).toBeInstanceOf(RazorpayError);
     expect([error.message, isMissing(error)]).toEqual(["Razorpay refused POST /subscriptions/sub_none/cancel (status 400: The id provided does not exist)", true]);
     vi.stubEnv("RAZORPAY_KEY_ID", "rzp_test_wrong");

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { admin } from "./admin";
-import { currentSubscription, sync, syncAccount } from "./billing";
+import { currentSubscription, sync } from "./billing";
 import { isBigger, isPaidPlan, PLANS } from "./plans";
 import { processDocument } from "./process";
 import { billingReady, cancelSubscription, createSubscription, isMissing, isPaymentSigned } from "./razorpay";
@@ -95,16 +95,17 @@ export async function confirmPayment(subscriptionId: string, paymentId: string, 
   return { notice: status === "active" ? `You're on ${PLANS[row.plan as keyof typeof PLANS].name} now.` : "Razorpay is still handling your payment. Your plan changes as soon as it's done." };
 }
 
-/** Stops the next charge. What is paid for keeps working until then. */
+/** Ends the subscription at Razorpay, so nothing more can be charged. The plan stays until the end of the month that is paid for. */
 export async function cancelPlan(): Promise<string | undefined> {
   const me = await requireCompany("/account");
   const current = me.manager ? await currentSubscription(me.id) : null;
-  if (!current || current.ends || current.status === "cancelled") return FAILED;
+  if (!current || current.status === "cancelled") return FAILED;
   try {
-    // A month that couldn't be charged has no end to wait for.
-    await cancelSubscription(current.id, current.status === "active" ? "month end" : "now");
-    await admin().from("subscription").update({ ends: true }).eq("id", current.id).throwOnError();
-    await syncAccount(me.id);
+    // Looks first, because Razorpay may have charged another month, or ended it already.
+    if (["active", "pending", "halted"].includes((await sync(current.id)) ?? "")) {
+      await cancelSubscription(current.id);
+      await admin().from("subscription").update({ status: "cancelled" }).eq("id", current.id).throwOnError();
+    }
   } catch (error) {
     console.error("Canceling a plan failed:", error instanceof Error ? error.message : error);
     return "Canceling didn't work, so your plan goes on. Try again in a minute.";
@@ -126,9 +127,9 @@ export async function deleteMe(): Promise<string | undefined> {
         // Checked again at Razorpay first, because nobody could stop a charge once the account is gone.
         for (const { id } of running) {
           const status = await sync(id).catch((error) => { if (isMissing(error)) return null; throw error; });
-          if (status && ["active", "pending", "halted", "authenticated"].includes(status)) await cancelSubscription(id, "now");
+          if (status && ["active", "pending", "halted", "authenticated"].includes(status)) await cancelSubscription(id);
           // One that was never paid can't always be canceled. It ends by itself within a day.
-          else if (status === "created") await cancelSubscription(id, "now").catch((error) => { if (!isMissing(error)) throw error; });
+          else if (status === "created") await cancelSubscription(id).catch((error) => { if (!isMissing(error)) throw error; });
         }
         await all.from("account").delete().eq("id", me.id).throwOnError();
       }
