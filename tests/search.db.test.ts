@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { toHex } from "@/lib/bytes";
 import type { Database } from "@/lib/database.types";
-import { embed } from "@/lib/embed";
+import { embed, embedModel } from "@/lib/embed";
 import { processDocument } from "@/lib/process";
 import { questions } from "./questions";
 
@@ -14,7 +14,7 @@ const admin = client("SUPABASE_SECRET_KEY");
 const anyone = client("SUPABASE_PUBLISHABLE_KEY");
 const userIds: string[] = [];
 const find = async (db: Db, query: string, embedding?: string, limit = 5) =>
-  (await db.rpc("search_passages", { p_query: query, p_embedding: embedding, p_limit: limit }).throwOnError()).data;
+  (await db.rpc("search_passages", { p_query: query, p_embedding: embedding, p_limit: limit, p_model: embedModel() }).throwOnError()).data;
 
 async function visitor(text: string): Promise<{ db: Db; id: string }> {
   const db = client("SUPABASE_PUBLISHABLE_KEY");
@@ -29,7 +29,7 @@ async function visitor(text: string): Promise<{ db: Db; id: string }> {
 let vectors: string[];
 let slugs: Map<string, string>;
 beforeAll(async () => {
-  vectors = await embed(questions.map((q) => q.ask));
+  vectors = await embed(questions.map((q) => q.ask), { as: "query" });
   slugs = new Map((await anyone.from("document").select("id, slug").throwOnError()).data.map((d) => [d.id, d.slug!]));
 }, 60_000);
 afterAll(async () => { await Promise.all(userIds.map((id) => admin.auth.admin.deleteUser(id))); });
@@ -53,7 +53,7 @@ it("finds the right passage in the top five for at least 36 of 40 questions", as
 describe("search", () => {
   it("puts the current policy first, and still finds the old one when asked for it", async () => {
     const asks = ["What happens to the deposit if a customer cancels?", "What was the cancellation fee in the 2024 refund policy?"];
-    const [now, then] = await Promise.all((await embed(asks)).map((vector, i) => find(anyone, asks[i], vector)));
+    const [now, then] = await Promise.all((await embed(asks, { as: "query" })).map((vector, i) => find(anyone, asks[i], vector)));
     expect([slugs.get(now[0].document_id), now[0].out_of_date]).toEqual(["refunds-2026", false]);
     expect(then.find((p) => p.body.includes("cancellation fee of 15%"))).toMatchObject({ out_of_date: true });
   });
@@ -69,13 +69,20 @@ describe("search", () => {
   it("never finds another visitor's upload, by keyword or by meaning", async () => {
     const ana = await visitor("# Pets\n\nThe parrot at the depot is named Marmalade.");
     const ben = await visitor("# Lunch\n\nSandwiches are in the fridge.");
-    const [vector] = await embed(["The parrot at the depot is named Marmalade."]);
+    const [vector] = await embed(["The parrot at the depot is named Marmalade."], { as: "query" });
     expect((await find(ana.db, "Marmalade", vector))[0].document_id).toBe(ana.id);
     for (const db of [ben.db, anyone]) {
       const all = [...await find(db, "Marmalade", vector, 20), ...await find(db, "Marmalade parrot")];
       expect(all.map((p) => p.document_id)).not.toContain(ana.id);
       expect((await db.from("passage").select("id").eq("document_id", ana.id).throwOnError()).data).toEqual([]);
     }
+  });
+  it("never compares numbers from two models", async () => {
+    const ask = "How windy is too windy to be on a roof?", [vector] = await embed([ask], { as: "query" });
+    const other = (await anyone.rpc("search_passages", { p_query: ask, p_embedding: vector, p_model: "another/model" }).throwOnError()).data;
+    expect(other).toEqual(await find(anyone, ask)); // Only the words count.
+    expect(other.every((p) => p.similarity === null)).toBe(true);
+    expect((await find(anyone, ask, vector)).every((p) => p.similarity !== null)).toBe(true);
   });
   it("copes with odd input", async () => {
     for (const odd of ["", "the of and", "' | & ! :* <-> \\", "a".repeat(5000)]) expect(await find(anyone, odd)).toEqual([]);

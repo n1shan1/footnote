@@ -43,7 +43,12 @@ export default async function SearchPage(props: Props) {
 
 const WITHOUT: Record<Exclude<Answer["status"], "answered">, string> = {
   not_found: "I couldn’t find that in the documents. Ask the office, or try other words.",
-  failed: "The written answer didn’t pass its source check, or didn’t arrive. Try again, or read the closest passages below.",
+  unchecked: "The written answer didn’t pass its source check, so it isn’t shown. Try again, or read the closest passages below.",
+  key: "Written answers are off, because the app’s key for its AI service is missing or was refused. The closest passages are below.",
+  model: "Written answers are off, because the AI model the app uses isn’t available. The closest passages are below.",
+  busy: "The AI service has too many requests right now. Wait a minute and ask again, or read the closest passages below.",
+  slow: "The written answer took too long. Try again, or read the closest passages below.",
+  down: "The written answer didn’t arrive. Try again, or read the closest passages below.",
   client: "You’ve reached today’s limit for written answers. The closest passages are below.",
   day: "Written answers have reached today’s limit. The closest passages are below.",
   month: "Written answers are paused until next month. The closest passages are below.",

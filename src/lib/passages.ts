@@ -35,4 +35,4 @@ function pieces(text: string): string[] {
 }
 
 /** What the model reads. The title and headings say what a short passage is about. */
-export const describe = (title: string, p: Passage) => `${title}\n${p.section.join("\n")}\n${p.body}`.slice(0, 2000);
+export const describe = (title: string, p: Pick<Passage, "section" | "body">) => `${title}\n${p.section.join("\n")}\n${p.body}`.slice(0, 2000);

@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { embed } from "@/lib/embed";
+import { embed, embedModel } from "@/lib/embed";
 import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
@@ -9,11 +9,12 @@ let last: { at: number; result: Promise<{ documents: boolean; meaning: boolean }
 
 async function check() {
   const db = createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY"), { auth: { persistSession: false } });
-  const [documents, meaning] = await Promise.all([
+  const [documents, indexed, answers] = await Promise.all([
     db.from("passage").select("id").limit(1).abortSignal(AbortSignal.timeout(8000)).then(({ data }) => !!data?.length),
-    embed(["ready"], 8000).then(() => true, () => false),
+    db.from("passage_meaning").select("model").eq("model", embedModel()).limit(1).abortSignal(AbortSignal.timeout(8000)).then(({ data }) => !!data?.length),
+    embed(["ready"], { as: "query", timeoutMs: 8000 }).then(() => true, () => false),
   ]);
-  return { documents, meaning };
+  return { documents, meaning: indexed && answers };
 }
 
 /** For an uptime monitor. Without documents the app is down. Without meaning, search still works by keyword. */

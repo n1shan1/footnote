@@ -8,5 +8,9 @@ export default defineConfig(({ mode }) => ({
     // Next.js provides this check. Outside it there is no browser bundle to protect.
     "server-only": fileURLToPath(new URL("./tests/server-only.ts", import.meta.url)),
   } },
-  test: { include: ["tests/**/*.test.ts"], env: loadEnv(mode, process.cwd(), ["SUPABASE_", "EMBED_"]) },
+  test: {
+    include: ["tests/**/*.test.ts"], globalSetup: "tests/index-samples.ts",
+    // Tests use the free model inside Supabase, and never see the NVIDIA key.
+    env: { ...loadEnv(mode, process.cwd(), ["SUPABASE_", "EMBED_"]), EMBED_PROVIDER: "supabase" },
+  },
 }));

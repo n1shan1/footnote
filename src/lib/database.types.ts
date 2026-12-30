@@ -113,14 +113,14 @@ isOneToOne: true
                   ]
                 },"passage": {
                   Row: {
-                    "body": string,"document_id": string,"embedding": string,"first_block": number,"id": number,"last_block": number,"line": number | null,"page": number | null,"section": (string)[],"words": unknown
+                    "body": string,"document_id": string,"first_block": number,"id": number,"last_block": number,"line": number | null,"page": number | null,"section": (string)[],"words": unknown
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"document_id": string,"embedding": string,"first_block": number,"id"?: never,"last_block": number,"line"?: number | null,"page"?: number | null,"section": (string)[],"words": unknown
+                    "body": string,"document_id": string,"first_block": number,"id"?: never,"last_block": number,"line"?: number | null,"page"?: number | null,"section": (string)[],"words": unknown
                   }
                   Update: {
-                    "body"?: string,"document_id"?: string,"embedding"?: string,"first_block"?: number,"id"?: never,"last_block"?: number,"line"?: number | null,"page"?: number | null,"section"?: (string)[],"words"?: unknown
+                    "body"?: string,"document_id"?: string,"first_block"?: number,"id"?: never,"last_block"?: number,"line"?: number | null,"page"?: number | null,"section"?: (string)[],"words"?: unknown
                   }
                   Relationships: [
                     {
@@ -128,6 +128,26 @@ isOneToOne: true
       columns: ["document_id"]
 isOneToOne: false
       referencedRelation: "document"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"passage_meaning": {
+                  Row: {
+                    "embedding": string,"model": string,"passage_id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "embedding": string,"model": string,"passage_id": number
+                  }
+                  Update: {
+                    "embedding"?: string,"model"?: string,"passage_id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "passage_meaning_passage_id_fkey"
+      columns: ["passage_id"]
+isOneToOne: false
+      referencedRelation: "passage"
       referencedColumns: ["id"]
     }
                   ]
@@ -197,6 +217,11 @@ isOneToOne: false
 "my_role":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"passages_without":
+{ Args: { "p_limit"?: number,"p_model": string }; Returns: {
+              "body": string,"id": number,"section": (string)[],"title": string
+            }[]
+                           },
 "retry_document":
 { Args: { "p_id": string }; Returns: boolean
                            },
@@ -204,7 +229,7 @@ isOneToOne: false
 { Args: { "p": Json,"p_document": string }; Returns: undefined
                            },
 "search_passages":
-{ Args: { "p_embedding"?: string,"p_limit"?: number,"p_query": string }; Returns: {
+{ Args: { "p_embedding"?: string,"p_limit"?: number,"p_model"?: string,"p_query": string }; Returns: {
               "body": string,"document_id": string,"first_block": number,"kind": string,"last_block": number,"line": number,"out_of_date": boolean,"page": number,"passage_id": number,"section": (string)[],"similarity": number,"title": string
             }[]
                            }

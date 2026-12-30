@@ -20,6 +20,7 @@
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
     "samples:build": "node scripts/build-samples.ts",
     "samples:load": "node --env-file=.env.local scripts/load-samples.ts",
+    "index": "node --env-file=.env.local scripts/index-passages.ts",
     "assets": "node scripts/record.ts",
     "evaluate": "node --env-file=.env.local scripts/evaluate.ts"
   },

@@ -6,6 +6,7 @@ import { BinderScene } from "@/components/landing/binder-scene";
 import { Tilt } from "@/components/landing/tilt";
 import { Words } from "@/components/landing/words";
 import { contactUrl } from "@/lib/contact";
+import { dataUse } from "@/lib/data-use";
 import { providerName } from "@/lib/model";
 
 export const dynamic = "force-dynamic";
@@ -42,18 +43,24 @@ const COMPARISON = [
   ],
 ] as const;
 
+const WRITER = {
+  nim: "An open model, run with NVIDIA NIM, writes the answers.",
+  claude: "Claude, made by Anthropic, writes the answers.",
+  scripted: "This copy runs in test mode, so no AI writes the answers.",
+};
+
 const QUESTIONS = [
   [
     "Which AI does it use, and where does document text go?",
-    "Claude, made by Anthropic, writes the answers. It may receive the question and the five closest passages, never the whole document. The search model runs on the app’s own backend.",
+    `${WRITER[providerName()]} ${dataUse()}`,
   ],
   [
     "How good are the answers?",
-    "Claude’s answers haven’t been tested yet, so their quality on real questions isn’t known. In our own small test, search put the right passage in the top five for 39 of 40 questions. Code checks every quote and number against the source before you see an answer.",
+    "In our own small test with one model, 37 of 40 answers cited the right passage, three questions got no answer, and nothing was made up for 10 questions the documents don’t cover. Other models can do better or worse. Code checks every quote and number against the source before you see an answer.",
   ],
   [
     "Who can see files I upload in the demo?",
-    "Only you. Your first upload starts a private visitor session, and an hourly job deletes uploaded files after 24 hours. Don’t upload confidential files to the demo.",
+    "No other visitor. Your first upload starts a private visitor session, and an hourly job deletes uploaded files after 24 hours. Don’t upload confidential files to the demo.",
   ],
   [
     "What file types and sizes work?",

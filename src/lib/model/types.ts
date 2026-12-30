@@ -1,4 +1,5 @@
-import type { Source } from "../answer";
+import { AiError, type Trouble } from "../ai-error.ts";
+import type { Source } from "../answer.ts";
 
 // The whole contract between the app and an AI provider.
 // To add a provider: implement ModelProvider and register it in ./index.ts.
@@ -25,9 +26,11 @@ export interface ModelProvider {
   answer(request: AnswerRequest): Promise<AnswerResponse>;
 }
 
-/** The provider failed. If it still charged for the request, costMicros says how much. */
-export class ModelError extends Error {
-  constructor(message: string, readonly costMicros: number | null = null, options?: ErrorOptions) {
-    super(message, options);
+/** The provider failed. If it still charged for the request, costMicros says how much. Null means that isn't known. */
+export class ModelError extends AiError {
+  readonly costMicros: number | null;
+  constructor(message: string, trouble: Trouble, costMicros: number | null = null, options?: ErrorOptions) {
+    super(message, trouble, options);
+    this.costMicros = costMicros;
   }
 }

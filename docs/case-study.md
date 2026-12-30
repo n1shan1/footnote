@@ -34,16 +34,20 @@ Company rules are spread over PDFs, Word files and notes. Staff ask a colleague 
 
 ## What went wrong
 
+The AI model first answered a question about wages with the size of a raise. The quote was real and the number was in it, so the checks in code passed. Letting the model think briefly before it answers fixed this in my test, and made answers take about 8 seconds instead of 1.
+
 The refund policy has a 2024 version and a 2026 one that replaced it. I first ranked replaced documents last, but then a search for the old policy couldn't find it. Now they drop three places and are labeled.
 
 ## Results I measured
 
 | Check | Result | How it was tested |
 |---|---|---|
-| Right passage in the top five | 39 of 40 questions | My own questions on invented documents, Dec 23, 2026 |
-| Staff reaching a manager document | 0 of 9 database routes | Automated test, Dec 23, 2026 |
+| Right passage in the top five | 39 of 40 questions | My own questions on invented documents, with the small search model inside Supabase, Dec 23, 2026 |
+| Staff reaching a manager document | 0 of 10 database routes | Automated test, Dec 30, 2026 |
 | Accessibility problems found | 0 on 12 page views | axe-core scan at 360 and 1440 px, Dec 23, 2026 |
-| Claude's answers | Not tested yet | `npm run evaluate` will test them |
+| Answers that cite the right passage | 37 of 40 questions. The other 3 got no answer | `npm run evaluate`, one run with Nemotron 3.5 Lightning on NVIDIA NIM, Dec 30, 2026 |
+| Answers made up for questions the documents don't cover | 0 of 10 questions | The same run |
+| Search with NVIDIA's model | Not tested yet | It was out of service on Dec 30, 2026 |
 
 The recording uses a stand-in that quotes matching sentences. No AI model wrote those answers.
 
@@ -55,7 +59,7 @@ The recording uses a stand-in that quotes matching sentences. No AI model wrote 
 
 ## Built with
 
-Next.js, TypeScript, Supabase, Claude (not yet tested), Vitest and Playwright
+Next.js, TypeScript, Supabase, NVIDIA NIM, Vitest and Playwright
 
 ## Need something similar?
 

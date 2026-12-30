@@ -106,6 +106,8 @@ for (const width of [360, 768, 1440]) {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { name: "Handling complaints", level: 1 })).toBeAttached();
     await fits();
+    // An opened document glides into place for about 65 ms. A key pressed in that moment can lose its jump, which only a test is fast enough to do.
+    await expect.poll(() => page.evaluate(async () => { const y = scrollY; await new Promise((done) => setTimeout(done, 100)); return scrollY - y; })).toBe(0);
     const heading = page.getByRole("navigation", { name: "Contents" }).getByRole("link", { name: "Response times" });
     await heading.press("Enter");
     await expect(source(page)).toContainText("Source: Response times.");

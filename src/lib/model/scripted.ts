@@ -1,4 +1,4 @@
-import type { ModelProvider } from "./types";
+import type { ModelProvider } from "./types.ts";
 
 // A free, predictable stand-in for tests and for running the app without an AI key.
 // It repeats the sentence that shares the most words with the question. It does not understand language.

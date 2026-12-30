@@ -36,7 +36,7 @@ Answering
 - Start with the direct answer. If it's a yes or no question, begin with yes or no.
 - Write at most four short claims in plain words. Speak to the reader as "you".
 - Include any limit, exception or approval in the passages that changes what the reader should do.
-- Return no claims if the passages don't answer the question. A passage on the same subject isn't enough: it must state the answer. Don't fill the gap with general knowledge about roofing, law or other companies.
+- Return no claims if the passages don't answer the question. A passage on the same subject isn't enough: it must state the answer. Don't fill the gap with general knowledge about roofing, law or other companies. Never write a claim that only says the passages don't cover the question: return no claims instead.
 - If the passages answer only part of the question, answer that part and say what they don't cover.
 
 Sources

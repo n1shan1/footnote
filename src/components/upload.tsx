@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { MAX_FILE_BYTES } from "@/lib/extract/types.ts";
 
-export function Upload({ manager }: { manager: boolean }) {
+export function Upload({ manager, toNvidia }: { manager: boolean; toNvidia: boolean }) {
   const [managersOnly, setManagersOnly] = useState(false);
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -34,7 +34,7 @@ export function Upload({ manager }: { manager: boolean }) {
         className={`rounded border-2 border-dashed p-5 ${over ? "border-spine bg-white" : "border-field"}`}>
         <button type="button" className="button" disabled={!!sending} onClick={() => input.current?.click()}>{sending ? "Uploading…" : "Upload a document"}</button>
         <input ref={input} type="file" multiple hidden aria-label="Files to upload" accept=".pdf,.docx,.md,.markdown,.txt" onChange={(e) => send([...(e.target.files ?? [])])} />
-        <p className="mt-3 text-sm text-muted">Or drop files here. PDF, Word (.docx) or Markdown, up to 4 MB each. Only you can see them.</p>
+        <p className="mt-3 text-sm text-muted">Or drop files here. PDF, Word (.docx) or Markdown, up to 4 MB each. Other visitors can&rsquo;t see them.{toNvidia && " Their text is sent to NVIDIA, so don’t upload anything confidential."}</p>
       </div>
       {manager && (
         <label className="mt-2 flex min-h-11 items-center gap-3">

@@ -1,4 +1,5 @@
 // Puts the sample documents in the database, using the same extraction as uploads. Safe to run again.
+import "./explain.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";

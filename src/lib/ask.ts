@@ -1,6 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import { admin } from "./admin";
+import type { Trouble } from "./ai-error";
 import { answerInput, answerSchema, BadAnswer, checkAnswer, INSTRUCTIONS, type Claim, type Source } from "./answer";
 import { limit } from "./env";
 import { getProvider, providerName } from "./model";
@@ -11,14 +12,14 @@ const RESERVE_MICROS = 150_000; // More than one answer can cost, including a re
 
 export type Answer =
   | { status: "answered"; claims: Claim[]; quotedOnly: boolean }
-  | { status: "not_found" | "failed" | "client" | "day" | "month" };
+  | { status: "not_found" | "unchecked" | "client" | "day" | "month" | Trouble };
 
 /** Answers from these passages and nothing else. They must come from a search made as this visitor. */
 export async function ask(question: string, sources: Source[]): Promise<Answer> {
   if (!sources.length) return { status: "not_found" };
-  const free = providerName() === "scripted";
+  const provider = providerName();
   const { data: use } = await admin().rpc("begin_ai_use", {
-    p_client: clientKey(await headers()), p_reserve: free ? 0 : RESERVE_MICROS, p_client_limit: limit("ANSWERS_PER_VISITOR", 30),
+    p_client: clientKey(await headers()), p_reserve: provider === "claude" ? RESERVE_MICROS : 0, p_client_limit: limit("ANSWERS_PER_VISITOR", 30),
     p_day_limit: limit("ANSWERS_PER_DAY", 300), p_month_cap: limit("AI_MONTHLY_CAP_USD", 10) * 1_000_000,
   }).single().throwOnError();
   if (use.refused) return { status: use.refused as "client" | "day" | "month" };
@@ -28,12 +29,13 @@ export async function ask(question: string, sources: Source[]): Promise<Answer> 
     const response = await getProvider().answer({ instructions: INSTRUCTIONS, input: answerInput(question, sources), schema: answerSchema, question, sources });
     cost = response.costMicros;
     const claims = checkAnswer(response.output, question, sources);
-    return claims.length ? { status: "answered", claims, quotedOnly: free } : { status: "not_found" };
+    return claims.length ? { status: "answered", claims, quotedOnly: provider === "scripted" } : { status: "not_found" };
   } catch (problem) {
-    if (problem instanceof ModelError) cost = problem.costMicros;
-    else if (!(problem instanceof BadAnswer)) throw problem;
+    if (!(problem instanceof ModelError || problem instanceof BadAnswer)) throw problem;
     console.error("Answering failed:", problem.message);
-    return { status: "failed" };
+    if (problem instanceof BadAnswer) return { status: "unchecked" };
+    cost = problem.costMicros;
+    return { status: problem.trouble };
   } finally {
     if (cost !== null) await admin().rpc("finish_ai_use", { p_id: use.id, p_cost: cost });
   }

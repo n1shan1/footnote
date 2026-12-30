@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { toHex } from "@/lib/bytes";
 import type { Database } from "@/lib/database.types";
-import { embed } from "@/lib/embed";
+import { embed, embedModel } from "@/lib/embed";
 import { processDocument } from "@/lib/process";
 
 // Step 4's "Done when": staff cannot retrieve manager documents.
@@ -25,6 +25,7 @@ const upload = (db: Db, text: string, audience?: string) =>
 
 /** Everything a visitor can get about a document, by every route the database offers. */
 async function reach(db: Db, id: string, words: string, vector: string) {
+  const passages = (await admin.from("passage").select("id").eq("document_id", id).throwOnError()).data.map((p) => p.id);
   const rows = await Promise.all([
     db.from("document").select("id").eq("id", id),
     db.from("document").select("id, document_file(bytes), block(text), passage(body)").eq("id", id),
@@ -32,9 +33,10 @@ async function reach(db: Db, id: string, words: string, vector: string) {
     db.from("block").select("text").eq("document_id", id),
     db.from("passage").select("body").eq("document_id", id),
     db.from("passage").select("body").textSearch("words", words),
+    db.from("passage_meaning").select("embedding").in("passage_id", passages),
   ].map(async (query) => (await query.throwOnError()).data as unknown[]));
   const searches = await Promise.all([[words, undefined], ["", vector], [words, vector]].map(async ([q, v]) =>
-    (await db.rpc("search_passages", { p_query: q!, p_embedding: v, p_limit: 20 }).throwOnError()).data.filter((p) => p.document_id === id)));
+    (await db.rpc("search_passages", { p_query: q!, p_embedding: v, p_limit: 20, p_model: embedModel() }).throwOnError()).data.filter((p) => p.document_id === id)));
   return [...rows, ...searches].map((r) => r.length > 0);
 }
 
@@ -43,17 +45,17 @@ let vector: string;
 let staff: Db, manager: Db;
 beforeAll(async () => {
   guide = (await admin.from("document").select("id").eq("slug", "manager-guide").single().throwOnError()).data.id;
-  [vector] = await embed(["What is the starting hourly wage for a technician?"]);
+  [vector] = await embed(["What is the starting hourly wage for a technician?"], { as: "query" });
   [staff, manager] = await Promise.all([visitor("staff"), visitor("manager")]);
 }, 60_000);
 afterAll(async () => { await Promise.all(userIds.map((id) => admin.auth.admin.deleteUser(id))); });
 
 describe("a manager document", () => {
   it("can be reached by a manager through every route", async () => {
-    expect(await reach(manager, guide, "wage", vector)).toEqual(Array(9).fill(true));
+    expect(await reach(manager, guide, "wage", vector)).toEqual(Array(10).fill(true));
   });
   it("can't be reached through any route by staff, a visitor with no role, or someone signed out", async () => {
-    for (const db of [staff, await visitor(), client("SUPABASE_PUBLISHABLE_KEY")]) expect(await reach(db, guide, "wage", vector)).toEqual(Array(9).fill(false));
+    for (const db of [staff, await visitor(), client("SUPABASE_PUBLISHABLE_KEY")]) expect(await reach(db, guide, "wage", vector)).toEqual(Array(10).fill(false));
   });
   it("is out of reach again as soon as a manager becomes staff", async () => {
     const db = await visitor("manager");
@@ -81,10 +83,10 @@ describe("roles", () => {
     const db = await visitor("manager");
     const { data: id } = await upload(db, "# Bonus plan\n\nThe zebra bonus is paid in June.", "manager").throwOnError();
     await processDocument(id);
-    const [own] = await embed(["zebra bonus"]);
-    expect(await reach(db, id, "zebra", own)).toEqual(Array(9).fill(true));
+    const [own] = await embed(["zebra bonus"], { as: "query" });
+    expect(await reach(db, id, "zebra", own)).toEqual(Array(10).fill(true));
     await db.rpc("choose_demo_role", { p_role: "staff" }).throwOnError();
-    expect(await reach(db, id, "zebra", own)).toEqual(Array(9).fill(false));
+    expect(await reach(db, id, "zebra", own)).toEqual(Array(10).fill(false));
     await db.rpc("delete_document", { p_id: id }).throwOnError();
     expect((await admin.from("document").select("id").eq("id", id).throwOnError()).data).toHaveLength(1);
   });

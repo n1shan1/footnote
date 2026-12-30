@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MyDocuments } from "@/components/my-documents";
 import { SearchForm } from "@/components/search-form";
 import { Upload } from "@/components/upload";
+import { readByNvidia } from "@/lib/data-use";
 import { myRole } from "@/lib/session";
 import { listDocuments, type DocumentSummary } from "@/lib/store";
 import { formatDay, KIND_NAMES, pages } from "@/lib/words";
@@ -21,7 +22,7 @@ export default async function Home() {
       <div className="lg:sticky lg:top-12 lg:self-start">
         <h1 className="text-4xl leading-[1.05] font-bold sm:text-5xl">Staff documents</h1>
         <p className="mt-4">Policies and manuals in one place. Ask a question and get an answer with the page and section it came from.</p>
-        <Upload manager={role === "manager"} />
+        <Upload manager={role === "manager"} toNvidia={readByNvidia()} />
         <MyDocuments documents={mine} />
       </div>
       <section aria-labelledby="company">
