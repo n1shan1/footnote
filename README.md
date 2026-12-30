@@ -4,7 +4,7 @@ Staff ask a question and get an answer with the exact source. This is a concept 
 
 Staff can upload documents, ask a question, and get a written answer with a link to the paragraph behind each claim. If the documents don't answer, the app says so. Some documents are for managers only, and managers get a page that shows unanswered questions and unreadable files.
 
-All four planned steps are built. A model on NVIDIA NIM writes the answers, and was measured with a real key. A small free model inside Supabase reads the documents for search. NVIDIA can do that too, but its search models were out of service and haven't been measured: see [Testing with a real model](#testing-with-a-real-model). The app hasn't been deployed yet: see [Go live](#go-live).
+All four planned steps are built. A model on NVIDIA NIM writes the answers, and was measured with a real key. A small free model inside Supabase reads the documents for search. NVIDIA can do that too, but its search models were out of service and haven't been measured: see [Testing with a real model](#testing-with-a-real-model). A small demo is live at [footnote.nishantdev.online](https://footnote.nishantdev.online), on NVIDIA's free testing key. [Go live](#go-live) has the steps for your own copy.
 
 ## Set up
 
@@ -182,7 +182,7 @@ npm run assets      # screenshots and a recording for the portfolio, in docs/ (f
 
 `npm run samples:build` makes the sample files again from `samples/source`.
 
-**Portfolio files** are in `docs/`: a [case study](docs/case-study.md), a diagram, screenshots and a recording of about a minute. The case study says "not live yet" until the app has a live address.
+**Portfolio files** are in `docs/`: a [case study](docs/case-study.md), a diagram, screenshots and a recording of about a minute.
 
 ## Known limits
 

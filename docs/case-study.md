@@ -4,7 +4,7 @@
 
 I built this for companies whose staff search scattered PDFs and policies. Ask a question and get an answer that shows exactly where it came from.
 
-Live demo: not live yet | [60-second video](demo.webm) | Source code: private
+Live demo: [footnote.nishantdev.online](https://footnote.nishantdev.online) | [60-second video](demo.webm) | Source code: private
 
 ![An answer to "Can I start a job without a signed quote?", with its source and the closest passages](images/desktop-answer.png)
 
